@@ -1,0 +1,202 @@
+import { useState } from 'react';
+import { letters, type Q } from './study';
+import Lesson from './Lesson';
+type Block = {
+    type?: string;
+    src?: string;
+    text?: string;
+    alt?: string;
+    width?: number;
+    height?: number;
+    items?: string[];
+    rows?: string[][];
+};
+function rich(s = ''): React.ReactNode {
+    const chars = s.replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0').split('');
+    function group(): React.ReactNode[] {
+        const out: React.ReactNode[] = [];
+        while (chars.length) {
+            const c = chars.shift();
+            if (c === '}') break;
+            if (c === '\\' && chars.slice(0, 5).join('') === 'frac{') {
+                chars.splice(0, 5);
+                const a = group();
+                chars.shift();
+                out.push(
+                    <span className="fraction" key={out.length}>
+                        <span>{a}</span>
+                        <span>{group()}</span>
+                    </span>,
+                );
+            } else if ((c === '_' || c === '^') && chars[0] === '{') {
+                chars.shift();
+                out.push(c === '_' ? <sub key={out.length}>{group()}</sub> : <sup key={out.length}>{group()}</sup>);
+            } else out.push(c);
+        }
+        return out;
+    }
+    return group();
+}
+function Content({ b, label }: { b: Block; label: string }) {
+    if (b.src) return <img src={'/figuras/' + b.src} alt={b.alt || label} width={b.width} height={b.height} />;
+    if (b.rows)
+        return (
+            <table>
+                <tbody>
+                    {b.rows.map((row, i) => (
+                        <tr key={i}>
+                            {row.map((s, j) => (i ? <td key={j}>{rich(s)}</td> : <th key={j}>{rich(s)}</th>))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        );
+    if (b.items)
+        return (
+            <ul>
+                {b.items.map((s, i) => (
+                    <li key={i}>{rich(s)}</li>
+                ))}
+            </ul>
+        );
+    return <p className={b.type}>{rich(b.text)}</p>;
+}
+export default function Question({
+    previous,
+    memoText = '',
+    q,
+    submit,
+    initial = '',
+    next,
+    note,
+    enabled,
+    join,
+}: {
+    previous?: string;
+    memoText?: string;
+    q: Q;
+    submit: (a: string) => void;
+    initial?: string;
+    next?: () => void;
+    note?: (s: string) => void;
+    enabled: boolean;
+    join?: () => void;
+}) {
+    const [picked, pick] = useState(initial),
+        [done, finish] = useState(!!initial),
+        [memo, setMemo] = useState(memoText),
+        [topic, setTopic] = useState(false);
+    const correct = picked === q.answer;
+    return (
+        <div className="paper">
+            <div className="questionHead">
+                <h2>Questão {q.n}</h2>
+                <a href={q.url} target="_blank" rel="noreferrer">
+                    Enem {q.year} ↗
+                </a>
+            </div>
+            <div className="meta">
+                {q.subject} · {q.name} · {q.level}
+            </div>
+            <div className="print">
+                {q.body.map((b, i) => (
+                    <Content key={i} b={b} label={'Figura ' + (i + 1)} />
+                ))}
+            </div>
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    if (picked && !done) {
+                        finish(true);
+                        submit(picked);
+                    }
+                }}
+            >
+                <fieldset disabled={done}>
+                    <legend className="sr-only">Escolha uma alternativa</legend>
+                    {q.options.map((b, i) => {
+                        const l = letters[i];
+                        return (
+                            <label key={l} className={'option ' + (done && l === q.answer ? 'right' : '')}>
+                                <input
+                                    type="radio"
+                                    name="choice"
+                                    aria-label={l}
+                                    value={l}
+                                    checked={picked === l}
+                                    onChange={() => pick(l)}
+                                />
+                                <span>{l}</span>
+                                <div>
+                                    <Content b={b} label={'Alternativa ' + l} />
+                                </div>
+                                {done && q.answer === l && <em>Correta</em>}
+                            </label>
+                        );
+                    })}
+                </fieldset>
+                {!done && (
+                    <button className="primary" disabled={!picked}>
+                        Conferir resposta
+                    </button>
+                )}
+            </form>
+            {previous && !done && (
+                <button
+                    className="line"
+                    onClick={() => {
+                        pick(previous);
+                        finish(true);
+                    }}
+                >
+                    Ver última correção
+                </button>
+            )}
+            {done && (
+                <>
+                    <div role="status" className="correction">
+                        {correct ? 'Acertou!' : `Você marcou ${picked}. A correta é ${q.answer}.`}
+                    </div>
+                    {join ? (
+                        <button className="primary" onClick={join}>
+                            Criar conta e salvar resposta
+                        </button>
+                    ) : (
+                        <>
+                            {!correct && note && (
+                                <label>
+                                    Por que errei?
+                                    <textarea
+                                        value={memo}
+                                        onChange={(e) => {
+                                            setMemo(e.target.value);
+                                            note(e.target.value);
+                                        }}
+                                    />
+                                    <small>Revisão em 3 dias.</small>
+                                </label>
+                            )}
+                            <div className="row">
+                                {next && (
+                                    <button className="primary" onClick={next}>
+                                        Próxima questão
+                                    </button>
+                                )}
+                                <button onClick={() => setTopic(!topic)}>
+                                    {topic ? 'Voltar à questão' : 'Estudar o assunto'}
+                                </button>
+                            </div>
+                            <Lesson
+                                key={String(topic)}
+                                enabled={enabled}
+                                kind={topic ? 'topic' : 'question'}
+                                id={topic ? q.topic : q.id}
+                                choice={picked}
+                            />
+                        </>
+                    )}
+                </>
+            )}
+        </div>
+    );
+}
