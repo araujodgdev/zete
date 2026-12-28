@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { session, post, demo, questions, day, type Entry, type Store, type Q } from '../study';
+import { session, post, questions, day, type Entry, type Store, type Q } from '../study';
 import Question from '../Question';
 import Lesson from '../Lesson';
 import Dashboard from '../Dashboard';
 import Exams from '../Exams';
 import Essay from '../Essay';
-const colors = ['Azul', 'Amarelo', 'Rosa', 'Verde'];
+import { notebooks, Wordmark, SubjectPicker } from '../Brand';
 const menu = ['Hoje', 'Treino', 'Provas', 'Redação', 'Progresso', 'Plano'];
 function Access({ mode, set }: { mode: string; set: (v: string) => void }) {
     const [error, fail] = useState(''),
@@ -148,15 +148,24 @@ export default function Welcome({
             wrong: (old?.wrong || 0) + Number(choice !== question.answer),
         });
     }
+    const current = notebooks.find((n) => n.color === color) || notebooks[0];
+    const demo = questions.find((item) => item.id === current.id)!;
     useEffect(() => {
         const retry = setInterval(sync, 9000);
         window.addEventListener('online', sync);
         sync();
-        if (user && sessionStorage.demo) {
-            const a = sessionStorage.demo;
-            sessionStorage.removeItem('demo');
-            answer(demo, a);
-            start(demo, a);
+        if (user) {
+            const answered = notebooks
+                .map((n) => questions.find((item) => item.id === n.id)!)
+                .filter((item) => sessionStorage['demo:' + item.id]);
+            const last = answered.find((item) => item.id === sessionStorage.lastDemo) || answered.at(-1);
+            if (last) start(last, sessionStorage['demo:' + last.id]);
+            for (const item of answered) {
+                const value = sessionStorage['demo:' + item.id];
+                if (!data[item.id]) answer(item, value);
+                sessionStorage.removeItem('demo:' + item.id);
+            }
+            sessionStorage.removeItem('lastDemo');
         }
         return () => {
             clearInterval(retry);
@@ -188,30 +197,41 @@ export default function Welcome({
         (i) => data[i.id] && data[i.id].choice !== i.answer && Date.now() - data[i.id].at >= 3 * day,
     );
     const next = available.find((i) => !data[i.id]) || available[(available.indexOf(q!) + 1) % available.length];
-    const demoAnswer = sessionStorage.demo || '';
+    const demoAnswer = sessionStorage['demo:' + demo.id] || '';
     return (
         <div className={'shell ' + color + (dark ? ' darkmode' : '')}>
             <header>
                 <div className="wrap row">
                     <button className="brand" onClick={() => navigate('Hoje')}>
-                        Gabarita<span>.</span>
+                        <Wordmark />
                     </button>
+                    {!user && !mode && (
+                        <SubjectPicker
+                            color={color}
+                            choose={(c) => {
+                                localStorage.color = c;
+                                paint(c);
+                            }}
+                        />
+                    )}
                     <div className="row tools">
-                        <div className="row swatches" role="group" aria-label="Cor do caderno">
-                            {colors.map((c) => (
-                                <button
-                                    key={c}
-                                    title={c}
-                                    aria-label={c}
-                                    aria-pressed={color === c}
-                                    className={c}
-                                    onClick={() => {
-                                        localStorage.color = c;
-                                        paint(c);
-                                    }}
-                                />
-                            ))}
-                        </div>
+                        {user && (
+                            <div className="row swatches" role="group" aria-label="Cor do caderno">
+                                {notebooks.map(({ color: c }) => (
+                                    <button
+                                        key={c}
+                                        title={c}
+                                        aria-label={c}
+                                        aria-pressed={color === c}
+                                        className={c}
+                                        onClick={() => {
+                                            localStorage.color = c;
+                                            paint(c);
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                        )}
                         <button
                             onClick={() => {
                                 localStorage.dark = !dark;
@@ -275,7 +295,7 @@ export default function Welcome({
                                     <span>Caderno {color.toLowerCase()}</span>
                                 </div>
                                 <h1>
-                                    Gabarita<span>.</span>
+                                    <Wordmark />
                                 </h1>
                                 <div className="dots" aria-hidden>
                                     {Array.from({ length: 180 }, (_, i) => (
@@ -304,10 +324,15 @@ export default function Welcome({
                             </div>
                             <Question
                                 enabled={false}
+                                key={demo.id}
                                 q={demo}
                                 initial={demoAnswer}
-                                submit={(a) => (sessionStorage.demo = a)}
+                                submit={(a) => {
+                                    sessionStorage['demo:' + demo.id] = a;
+                                    sessionStorage.lastDemo = demo.id;
+                                }}
                                 join={() => {
+                                    sessionStorage.lastDemo = demo.id;
                                     set('signup');
                                     scrollTo(0, 0);
                                 }}

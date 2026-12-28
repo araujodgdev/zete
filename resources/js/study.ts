@@ -19,7 +19,6 @@ export const questions = raw.map((q) => {
     return { ...q, ...topic, id: q.id, item, year, n, url: exam.booklet_url, level: level(topic.area, item) };
 });
 export type Q = (typeof questions)[number];
-export const demo = questions.find((q) => q.id === '2025-159')!;
 export const day = 86400000;
 export const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 export const today = (t = Date.now()) => new Date(t - 3 * 3600000).toISOString().slice(0, 10);

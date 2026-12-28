@@ -117,7 +117,12 @@ export default function Question({
                     {q.options.map((b, i) => {
                         const l = letters[i];
                         return (
-                            <label key={l} className={'option ' + (done && l === q.answer ? 'right' : '')}>
+                            <label
+                                key={l}
+                                className={
+                                    'option ' + (done ? (l === q.answer ? 'right' : l === picked ? 'wrong' : '') : '')
+                                }
+                            >
                                 <input
                                     type="radio"
                                     name="choice"
@@ -154,7 +159,7 @@ export default function Question({
             )}
             {done && (
                 <>
-                    <div role="status" className="correction">
+                    <div role="status" className={correct ? 'correction success' : 'correction'}>
                         {correct ? 'Acertou!' : `Você marcou ${picked}. A correta é ${q.answer}.`}
                     </div>
                     {join ? (

@@ -162,7 +162,15 @@ export default function Exams({ data, save }: { data: Store; save: Save }) {
                                         'Questão ' + i.number + ', ' + l + (c.end && l === i.answer ? ' · Correta' : '')
                                     }
                                     aria-pressed={c.answers[i.number] === l}
-                                    className={c.end && l === i.answer ? 'marked' : ''}
+                                    className={
+                                        c.end
+                                            ? l === i.answer
+                                                ? 'marked'
+                                                : c.answers[i.number] === l
+                                                  ? 'missed'
+                                                  : ''
+                                            : ''
+                                    }
                                     onClick={() => {
                                         const answers = { ...c.answers };
                                         if (answers[i.number] === l) delete answers[i.number];
