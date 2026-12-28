@@ -117,54 +117,69 @@ export default function Planner({ data, save, enabled, start, navigate }: Props)
             <h1>{step < 0 ? 'Meu plano' : current ? 'Ajustar plano' : 'Monte seu plano'}</h1>
             {step < 0 ? (
                 <div className="deskGrid">
-                    <section className="module">
-                        <h2>{p.goal}</h2>
-                        <p>
-                            {p.minutes} min por sessão · Revisão após {p.review} {p.review === 1 ? 'dia' : 'dias'} ·{' '}
-                            {p.level === 'Mista' ? 'Dificuldade variada' : 'Nível ' + p.level.toLowerCase()}
-                        </p>
-                        {p.topic && <p>Prioridade em {p.topic}</p>}
-                        <small>
-                            Até {p.date.split('-').reverse().join('/')} · {weeks} semanas no calendário
-                        </small>
-                        <div className="weekPicker">
-                            <button
-                                disabled={offset === 0}
-                                aria-label="Semana anterior"
-                                onClick={() => flip(offset - 1)}
-                            >
-                                <ArrowLeft />
-                            </button>
-                            <b>
-                                {offset === 0
-                                    ? 'Esta semana'
-                                    : displayDate(monday + offset * 7 * day) +
-                                      ' a ' +
-                                      displayDate(Math.min(Date.parse(p.date), monday + (offset * 7 + 6) * day))}
-                            </b>
-                            <button
-                                aria-label="Próxima semana"
-                                disabled={offset >= weeks - 1}
-                                onClick={() => flip(offset + 1)}
-                            >
-                                <ArrowRight />
-                            </button>
-                        </div>
-                        <strong>{progress.percent}% das atividades concluídas</strong>
-                        <progress aria-label="Progresso do plano" value={progress.percent} max={100} />
-                        <Schedule
-                            tasks={tasks}
-                            run={offset ? undefined : (t) => (t.next ? start(t.next) : navigate(t.name))}
-                        />
-                        <button className="secondary" onClick={() => edit(p, 0)}>
-                            <SlidersHorizontal size={18} /> Ajustar rotina
-                        </button>
-                    </section>
+                    <div className="flow">
+                        <section className="module weekGoal">
+                            <b>Meta de estudo</b>
+                            <h2>{p.goal}</h2>
+                            <p>
+                                {p.minutes} min por sessão · Revisão após {p.review} {p.review === 1 ? 'dia' : 'dias'} ·{' '}
+                                {p.level === 'Mista' ? 'Dificuldade variada' : 'Nível ' + p.level.toLowerCase()}
+                            </p>
+                            {p.topic && <p>Prioridade em {p.topic}</p>}
+                            <small>
+                                Até {p.date.split('-').reverse().join('/')} · {weeks} semanas no calendário
+                            </small>
+                            <div className="agendaDays">
+                                {weekdays.map((label, i) => (
+                                    <div key={label} className={tasks.some((t) => t.weekday === i) ? 'scheduled' : ''}>
+                                        <small>{label}</small>
+                                        <span>{new Date(monday + (offset * 7 + i) * day).getUTCDate()}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                        <section className="module">
+                            <div className="weekPicker">
+                                <button
+                                    disabled={offset === 0}
+                                    aria-label="Semana anterior"
+                                    onClick={() => flip(offset - 1)}
+                                >
+                                    <ArrowLeft />
+                                </button>
+                                <b>
+                                    {offset === 0
+                                        ? 'Esta semana'
+                                        : displayDate(monday + offset * 7 * day) +
+                                          ' a ' +
+                                          displayDate(Math.min(Date.parse(p.date), monday + (offset * 7 + 6) * day))}
+                                </b>
+                                <button
+                                    aria-label="Próxima semana"
+                                    disabled={offset >= weeks - 1}
+                                    onClick={() => flip(offset + 1)}
+                                >
+                                    <ArrowRight />
+                                </button>
+                            </div>
+                            <strong>
+                                {progress.done} de {progress.total} atividades concluídas
+                            </strong>
+                            <progress aria-label="Progresso do plano" value={progress.percent} max={100} />
+                            <Schedule
+                                tasks={tasks}
+                                run={offset ? undefined : (t) => (t.next ? start(t.next) : navigate(t.name))}
+                            />
+                        </section>
+                    </div>
                     <section className="module">
                         <h2>Quer mudar sua rotina?</h2>
                         <p>Conte o que mudou e confira a nova semana antes de aplicar.</p>
                         <button className="primary" onClick={() => edit(p, 5)}>
                             Conversar sobre o plano
+                        </button>
+                        <button className="secondary" onClick={() => edit(p, 0)}>
+                            <SlidersHorizontal size={18} /> Ajustar manualmente
                         </button>
                     </section>
                 </div>

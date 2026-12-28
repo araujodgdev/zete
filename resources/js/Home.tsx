@@ -5,7 +5,7 @@ import { agenda, completion, weekday, weekdays, monday, defaults, type Task } fr
 import { Schedule } from './Plan';
 import { essays } from './Essay';
 import { cards } from './Exams';
-function Art({ subject }: { subject: string }) {
+export function Art({ subject }: { subject: string }) {
     return (
         <svg className="scienceArt" viewBox="0 0 260 220" aria-hidden="true">
             <g stroke="currentColor" strokeWidth="1" opacity=".16">

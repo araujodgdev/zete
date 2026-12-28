@@ -1,3 +1,4 @@
+import { Workbook } from './Workbook';
 import { useState } from 'react';
 import { today, type Store, type Save } from './study';
 import { Camera, ImagePlus, RotateCw, Trash2 } from 'lucide-react';
@@ -70,148 +71,177 @@ export default function Essay({ data, save, enabled }: { data: Store; save: Save
     }
     const total = grades.reduce((n, v) => n + Number(v), 0);
     return (
-        <section className="paper">
-            <h1>Redação</h1>
-            <label>
-                Tema
-                <input
-                    value={theme}
-                    onChange={(e) => {
-                        title(e.target.value);
-                        save('draft', { body, theme: e.target.value });
-                    }}
-                />
-            </label>
-            <h3>Foto ou texto</h3>
-            {!enabled && (
-                <p>
-                    A correção automática está desativada. Você pode conferir a foto e registrar suas notas manualmente.
-                </p>
-            )}
-            <div className="capture">
-                {[false, true].map((camera) => (
-                    <label className="upload" key={String(camera)}>
-                        {camera ? <Camera /> : <ImagePlus />}
-                        {camera ? 'Tirar foto' : 'Escolher imagem'}
-                        <input
-                            className="sr-only"
-                            disabled={processing}
-                            type="file"
-                            accept={camera ? 'image/*' : 'image/jpeg,image/png,image/webp,image/heic'}
-                            capture={camera ? 'environment' : undefined}
-                            onChange={(e) => {
-                                const f = e.target.files?.[0];
-                                if (f) prepare(f);
-                                e.target.value = '';
-                            }}
-                        />
-                    </label>
-                ))}
+        <section className="writing">
+            <div className="pageTitle">
+                <h1>Redação</h1>
+                <span>
+                    {essays(data).length} {essays(data).length === 1 ? 'texto registrado' : 'textos registrados'}
+                </span>
             </div>
-            {processing && <p role="status">Preparando imagem…</p>}
-            {photoError && <p role="alert">{photoError}</p>}
-            {photo ? (
-                <>
-                    <img src={photo} alt="Prévia da folha de redação" className="essayPreview" />
-                    <div className="row">
-                        <button disabled={processing} onClick={() => prepare(photo)}>
-                            <RotateCw /> Girar foto
-                        </button>
-                        <button
-                            disabled={processing}
-                            onClick={() => {
+            <div className="deskGrid">
+                <div className="flow">
+                    <section className="feature Verde manuscript">
+                        <div className="featureText">
+                            <b>{photo ? 'Foto selecionada' : 'Rascunho'}</b>
+                            <h2>{photo ? 'Confira a folha' : 'Escreva ou envie uma foto'}</h2>
+                            <label>
+                                Tema
+                                <input
+                                    placeholder="Qual é o tema da redação?"
+                                    value={theme}
+                                    onChange={(e) => {
+                                        title(e.target.value);
+                                        save('draft', { body, theme: e.target.value });
+                                    }}
+                                />
+                            </label>
+                        </div>
+                        <Workbook writing />
+                    </section>
+                    <section className="module writingSheet">
+                        <h2>Seu texto</h2>
+                        {!enabled && (
+                            <p>
+                                A correção automática está desativada. Você pode conferir a foto e registrar suas notas
+                                manualmente.
+                            </p>
+                        )}
+                        <div className="capture">
+                            {[false, true].map((camera) => (
+                                <label className="upload" key={String(camera)}>
+                                    {camera ? <Camera /> : <ImagePlus />}
+                                    {camera ? 'Tirar foto' : 'Escolher imagem'}
+                                    <input
+                                        className="sr-only"
+                                        disabled={processing}
+                                        type="file"
+                                        accept={camera ? 'image/*' : 'image/jpeg,image/png,image/webp,image/heic'}
+                                        capture={camera ? 'environment' : undefined}
+                                        onChange={(e) => {
+                                            const f = e.target.files?.[0];
+                                            if (f) prepare(f);
+                                            e.target.value = '';
+                                        }}
+                                    />
+                                </label>
+                            ))}
+                        </div>
+                        {processing && <p role="status">Preparando imagem…</p>}
+                        {photoError && <p role="alert">{photoError}</p>}
+                        {photo ? (
+                            <>
+                                <img src={photo} alt="Prévia da folha de redação" className="essayPreview" />
+                                <div className="row">
+                                    <button disabled={processing} onClick={() => prepare(photo)}>
+                                        <RotateCw /> Girar foto
+                                    </button>
+                                    <button
+                                        disabled={processing}
+                                        onClick={() => {
+                                            preview('');
+                                            setPhotoError('');
+                                        }}
+                                    >
+                                        <Trash2 /> Remover
+                                    </button>
+                                </div>
+                                <small>
+                                    Confira a orientação e recorte dados pessoais antes do envio. A foto não fica no
+                                    histórico. Informe o tema para pedir a correção.
+                                </small>
+                            </>
+                        ) : (
+                            <small>Fotografe a folha inteira, sem sombras. A câmera depende do dispositivo.</small>
+                        )}
+                        {!photo && (
+                            <label>
+                                <span className="split">
+                                    Texto <small>{body.trim() ? body.trim().split(/\s+/).length : 0} palavras</small>
+                                </span>
+                                <textarea
+                                    placeholder="Comece a escrever ou cole sua redação…"
+                                    rows={9}
+                                    value={body}
+                                    onChange={(e) => {
+                                        write(e.target.value);
+                                        save('draft', { theme, body: e.target.value });
+                                    }}
+                                />
+                            </label>
+                        )}
+                        <Lesson
+                            key={theme + body + photo.slice(-85)}
+                            image={photo ? photo.split(',')[1] : undefined}
+                            enabled={enabled}
+                            kind="essay"
+                            id={
+                                !processing && (photo || body.trim()) && theme.trim()
+                                    ? theme + '\n' + (photo ? 'Redação na imagem anexa' : body)
+                                    : ''
+                            }
+                            onGrades={(v) => mark(v.map(String))}
+                        />
+                    </section>
+                </div>
+                <aside className="flow">
+                    <section className="module">
+                        <h2>Notas por competência</h2>
+                        <p>Preencha ou confira as cinco notas antes de salvar.</p>
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                if (!theme.trim()) {
+                                    status('Informe o tema no início da página.');
+                                    return;
+                                }
+                                save('essay:' + Date.now(), {
+                                    theme,
+                                    body: photo ? 'Correção a partir de foto' : body,
+                                    grades,
+                                    total,
+                                    at: Date.now(),
+                                });
+                                save('draft', {});
+                                mark(Array(5).fill(''));
+                                title('');
+                                write('');
                                 preview('');
-                                setPhotoError('');
+                                status('Nota registrada.');
                             }}
                         >
-                            <Trash2 /> Remover
-                        </button>
-                    </div>
-                    <small>
-                        Confira a orientação e recorte dados pessoais antes do envio. A foto não fica no histórico.
-                        Informe o tema para pedir a correção.
-                    </small>
-                </>
-            ) : (
-                <small>Fotografe a folha inteira, sem sombras. A câmera depende do dispositivo.</small>
-            )}
-            {!photo && (
-                <label>
-                    Texto para correção
-                    <textarea
-                        rows={9}
-                        value={body}
-                        onChange={(e) => {
-                            write(e.target.value);
-                            save('draft', { theme, body: e.target.value });
-                        }}
-                    />
-                </label>
-            )}
-            <Lesson
-                key={theme + body + photo.slice(-85)}
-                image={photo ? photo.split(',')[1] : undefined}
-                enabled={enabled}
-                kind="essay"
-                id={
-                    !processing && (photo || body.trim()) && theme.trim()
-                        ? theme + '\n' + (photo ? 'Redação na imagem anexa' : body)
-                        : ''
-                }
-                onGrades={(v) => mark(v.map(String))}
-            />
-            <h3>Notas por competência</h3>
-            <p>Preencha ou confira as cinco notas antes de salvar.</p>
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!theme.trim()) {
-                        status('Informe o tema no início da página.');
-                        return;
-                    }
-                    save('essay:' + Date.now(), {
-                        theme,
-                        body: photo ? 'Correção a partir de foto' : body,
-                        grades,
-                        total,
-                        at: Date.now(),
-                    });
-                    save('draft', {});
-                    mark(Array(5).fill(''));
-                    title('');
-                    write('');
-                    preview('');
-                    status('Nota registrada.');
-                }}
-            >
-                {skills.map((s, i) => (
-                    <label key={s} className="grade">
-                        {i + 1}. {s}
-                        <input
-                            type="number"
-                            required
-                            min={0}
-                            max={200}
-                            placeholder="0–200"
-                            value={grades[i]}
-                            onChange={(e) => mark(grades.map((v, j) => (j === i ? e.target.value : v)))}
-                        />
-                    </label>
-                ))}
-                <button className="primary">Registrar {total} pontos</button>
-                <p role="status">{message}</p>
-            </form>
-            <h3>Histórico</h3>
-            {!essays(data).length && <p>Suas redações corrigidas aparecerão aqui.</p>}
-            {essays(data).map((v) => (
-                <details key={v.at}>
-                    <summary>
-                        {today(v.at).split('-').reverse().join('/')} · {v.theme} · {v.total} pontos
-                    </summary>
-                    <b>{v.grades.join(' + ')}</b>
-                    <p className="whitespace-pre-wrap">{v.body}</p>
-                </details>
-            ))}
+                            {skills.map((s, i) => (
+                                <label key={s} className="grade">
+                                    {i + 1}. {s}
+                                    <input
+                                        type="number"
+                                        required
+                                        min={0}
+                                        max={200}
+                                        placeholder="0–200"
+                                        value={grades[i]}
+                                        onChange={(e) => mark(grades.map((v, j) => (j === i ? e.target.value : v)))}
+                                    />
+                                </label>
+                            ))}
+                            <button className="primary">Registrar {total} pontos</button>
+                            <p role="status">{message}</p>
+                        </form>
+                    </section>
+                    <section className="module">
+                        <h2>Histórico</h2>
+                        {!essays(data).length && <p>Suas redações corrigidas aparecerão aqui.</p>}
+                        {essays(data).map((v) => (
+                            <details key={v.at}>
+                                <summary>
+                                    {today(v.at).split('-').reverse().join('/')} · {v.theme} · {v.total} pontos
+                                </summary>
+                                <b>{v.grades.join(' + ')}</b>
+                                <p className="whitespace-pre-wrap">{v.body}</p>
+                            </details>
+                        ))}
+                    </section>
+                </aside>
+            </div>
         </section>
     );
 }

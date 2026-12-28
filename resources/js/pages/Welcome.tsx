@@ -13,7 +13,7 @@ import {
     Settings2,
     LogOut,
 } from 'lucide-react';
-import Home from '../Home';
+import Home, { Art } from '../Home';
 import Planner from '../Plan';
 import Dashboard from '../Dashboard';
 import Exams from '../Exams';
@@ -384,80 +384,172 @@ export default function Welcome({
                             />
                         </>
                     ) : (
-                        <section className="paper">
-                            <h1>Treino</h1>
-                            <p>
-                                Escolha a matéria e refine a lista. Os pontos preenchidos indicam questões respondidas.
-                            </p>
-                            {data.plan && (
-                                <button
-                                    className="secondary"
-                                    onClick={() => {
-                                        const p = data.plan;
-                                        const subject =
-                                            questions.find((q) => q.name === p.topic && p.focus.includes(q.subject))
-                                                ?.subject || p.focus[0];
-                                        filter([subject, p.topic, p.level === 'Mista' ? '' : p.level, '', '']);
-                                    }}
-                                >
-                                    Usar foco do plano
-                                </button>
-                            )}
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                {['Matéria', 'Assunto', 'Dificuldade', 'Ano', 'Situação'].map((name, j) => (
-                                    <label key={name}>
-                                        {name}
-                                        <select
-                                            value={filters[j] || ''}
-                                            onChange={(e) => {
-                                                const f = filters.slice();
-                                                f[j] = e.target.value;
-                                                if (!j) f[1] = '';
-                                                filter(f);
+                        <section className="training">
+                            <div className="pageTitle">
+                                <h1>Treino</h1>
+                                <span>
+                                    {available.length} {available.length === 1 ? 'questão' : 'questões'}
+                                </span>
+                            </div>
+                            <div className="deskGrid practiceGrid">
+                                <div className="flow practiceTop">
+                                    <div className="subjectStrip">
+                                        {notebooks.map((b) => (
+                                            <button
+                                                key={b.id}
+                                                className={b.color}
+                                                aria-pressed={filters[0] === b.subject}
+                                                onClick={() =>
+                                                    filter([
+                                                        filters[0] === b.subject ? '' : b.subject,
+                                                        '',
+                                                        ...filters.slice(2),
+                                                    ])
+                                                }
+                                            >
+                                                <svg
+                                                    viewBox="0 0 24 24"
+                                                    width="21"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    aria-hidden
+                                                >
+                                                    {b.icon}
+                                                </svg>
+                                                {b.subject}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    {next ? (
+                                        <section
+                                            className={
+                                                'feature ' + notebooks.find((b) => b.subject === next.subject)?.color
+                                            }
+                                        >
+                                            <div className="featureText">
+                                                <b>{next.subject}</b>
+                                                <h2>{next.name}</h2>
+                                                <p>
+                                                    Enem {next.year} · Questão {next.n} · {next.level}
+                                                </p>
+                                                <button className="primary" onClick={() => start(next)}>
+                                                    {data[next.id] ? 'Refazer questão' : 'Resolver questão'}
+                                                </button>
+                                            </div>
+                                            <Art subject={next.subject} />
+                                        </section>
+                                    ) : (
+                                        <div className="module">
+                                            <h2>Nenhuma questão encontrada</h2>
+                                            <button className="secondary" onClick={() => filter([])}>
+                                                Limpar filtros
+                                            </button>
+                                        </div>
+                                    )}
+                                    {filters[1] && available[0] && (
+                                        <Lesson
+                                            key={filters[1]}
+                                            id={available[0].topic}
+                                            kind="topic"
+                                            enabled={enabled}
+                                        />
+                                    )}
+                                </div>
+                                <aside className="module filterBox">
+                                    <div className="split">
+                                        <h2>Filtros</h2>
+                                        <button onClick={() => filter([])}>Limpar</button>
+                                    </div>
+                                    {data.plan && (
+                                        <button
+                                            className="secondary"
+                                            onClick={() => {
+                                                const p = data.plan;
+                                                const subject =
+                                                    questions.find(
+                                                        (q) => q.name === p.topic && p.focus.includes(q.subject),
+                                                    )?.subject || p.focus[0];
+                                                filter([subject, p.topic, p.level === 'Mista' ? '' : p.level, '', '']);
                                             }}
                                         >
-                                            <option value="">Sem filtro</option>
-                                            {(j === 4
-                                                ? ['Ainda não fiz', 'Já errei']
-                                                : [
-                                                      ...new Set(
-                                                          questions
-                                                              .filter(
-                                                                  (i) =>
-                                                                      j !== 1 ||
-                                                                      !filters[0] ||
-                                                                      i.subject === filters[0],
-                                                              )
-                                                              .map((i) => values(i)[j]),
-                                                      ),
-                                                  ]
-                                            ).map((v) => (
-                                                <option key={v}>{v}</option>
+                                            Usar foco do plano
+                                        </button>
+                                    )}
+                                    <div className="filterFields">
+                                        {['Matéria', 'Assunto', 'Dificuldade', 'Ano', 'Situação'].map((name, j) => (
+                                            <label hidden={j === 0} key={name}>
+                                                {name}
+                                                <select
+                                                    value={filters[j] || ''}
+                                                    onChange={(e) => {
+                                                        const f = filters.slice();
+                                                        f[j] = e.target.value;
+                                                        if (!j) f[1] = '';
+                                                        filter(f);
+                                                    }}
+                                                >
+                                                    <option value="">Sem filtro</option>
+                                                    {(j === 4
+                                                        ? ['Ainda não fiz', 'Já errei']
+                                                        : [
+                                                              ...new Set(
+                                                                  questions
+                                                                      .filter(
+                                                                          (i) =>
+                                                                              j !== 1 ||
+                                                                              !filters[0] ||
+                                                                              i.subject === filters[0],
+                                                                      )
+                                                                      .map((i) => values(i)[j]),
+                                                              ),
+                                                          ]
+                                                    ).map((v) => (
+                                                        <option key={v}>{v}</option>
+                                                    ))}
+                                                </select>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </aside>
+                                {available.length > 0 && (
+                                    <div className="dotMap">
+                                        <div className="split">
+                                            <h2>Mapa de questões</h2>
+                                            <small>
+                                                {available.filter((q) => data[q.id]).length} de {available.length}{' '}
+                                                feitas
+                                            </small>
+                                        </div>
+                                        {[...new Set(available.map((q) => q.year))]
+                                            .sort((a, b) => b - a)
+                                            .map((year) => (
+                                                <div key={year} className="mapYear">
+                                                    <strong>Enem {year}</strong>
+                                                    <div className="gridDots">
+                                                        {available
+                                                            .filter((i) => i.year === year)
+                                                            .map((i) => (
+                                                                <button
+                                                                    key={i.id}
+                                                                    className={data[i.id] ? 'ink' : ''}
+                                                                    title={i.id + ' · ' + i.name}
+                                                                    aria-label={
+                                                                        i.id +
+                                                                        ' ' +
+                                                                        i.name +
+                                                                        (data[i.id] ? ' · Respondida' : '')
+                                                                    }
+                                                                    onClick={() => start(i)}
+                                                                />
+                                                            ))}
+                                                    </div>
+                                                </div>
                                             ))}
-                                        </select>
-                                    </label>
-                                ))}
-                            </div>
-                            <div className="row">
-                                <button className="primary" disabled={!next} onClick={() => start(next)}>
-                                    Começar · {available.length}
-                                </button>
-                                <button onClick={() => filter([])}>Limpar filtros</button>
-                            </div>
-                            {!next && <p>Nenhuma questão. Retire um filtro para continuar.</p>}
-                            {filters[1] && available[0] && (
-                                <Lesson key={filters[1]} id={available[0].topic} kind="topic" enabled={enabled} />
-                            )}
-                            <div className="gridDots">
-                                {available.map((i) => (
-                                    <button
-                                        key={i.id}
-                                        className={data[i.id] ? 'ink' : ''}
-                                        title={i.id + ' · ' + i.name}
-                                        aria-label={i.id + ' ' + i.name + (data[i.id] ? ' · Respondida' : '')}
-                                        onClick={() => start(i)}
-                                    />
-                                ))}
+                                    </div>
+                                )}
                             </div>
                         </section>
                     )
@@ -466,7 +558,7 @@ export default function Welcome({
                 ) : page === 'Redação' ? (
                     <Essay {...{ data, save, enabled }} />
                 ) : page === 'Progresso' ? (
-                    <Dashboard data={data} start={guided} />
+                    <Dashboard data={data} navigate={navigate} start={guided} />
                 ) : page === 'Plano' ? (
                     <Planner {...{ data, save, enabled, navigate }} start={guided} />
                 ) : (

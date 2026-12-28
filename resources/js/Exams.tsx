@@ -1,3 +1,4 @@
+import { Workbook } from './Workbook';
 import { ArrowUpRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { score, type Item } from './score';
@@ -55,56 +56,81 @@ export default function Exams({ data, save }: { data: Store; save: Save }) {
     if (!c) {
         const papers = book({ year, day } as Card);
         return (
-            <section className="paper">
-                <h1>Provas</h1>
-                {cards(data).map((card) => (
-                    <button className="line" key={card.start} onClick={() => show('exam:' + card.start)}>
-                        Enem {card.year} · {card.day}º dia · {card.end ? 'Ver resultado' : 'Continuar'} (
-                        {Object.keys(card.answers).length}/90)
-                    </button>
-                ))}
-                <h3>Caderno azul</h3>
-                <div className="grid grid-cols-2 gap-4">
-                    <label>
-                        Ano
-                        <select value={year} onChange={(e) => setYear(+e.target.value)}>
-                            {[...new Set(exams.map((e) => e.year))].map((y) => (
-                                <option key={y}>{y}</option>
-                            ))}
-                        </select>
-                    </label>
-                    <label>
-                        Dia
-                        <select value={day} onChange={(e) => setDay(+e.target.value)}>
-                            <option value={1}>1º dia</option>
-                            <option value={2}>2º dia</option>
-                        </select>
-                    </label>
+            <section className="examHub">
+                <div className="pageTitle">
+                    <h1>Provas</h1>
+                    <span>Caderno azul do Inep</span>
                 </div>
-                {papers.some((e) => e.items.some((i) => 'language' in i)) && (
-                    <label>
-                        Língua estrangeira
-                        <select value={lang} onChange={(e) => language(e.target.value)}>
-                            <option value="en">Inglês</option>
-                            <option value="es">Espanhol</option>
-                        </select>
-                    </label>
-                )}
-                <p>{papers.map((e) => areas[e.area]).join(' e ')} · 90 questões</p>
-                <div className="row">
-                    <a target="_blank" rel="noreferrer" href={papers[0].booklet_url}>
-                        Abrir PDF do Inep <ArrowUpRight aria-hidden size={16} style={{ display: 'inline' }} />
-                    </a>
-                    <button
-                        className="primary"
-                        onClick={() => {
-                            const start = Date.now();
-                            save('exam:' + start, { year, day, lang, start, answers: {} });
-                            show('exam:' + start);
-                        }}
-                    >
-                        Iniciar cronômetro
-                    </button>
+                <div className="deskGrid">
+                    <div className="flow">
+                        <div className="feature Azul">
+                            <div className="featureText">
+                                <b>{day}º dia</b>
+                                <h2>Enem {year}</h2>
+                                <p>{papers.map((e) => areas[e.area]).join(' e ')} · 90 questões</p>
+                                <a className="primary" href={papers[0].booklet_url} rel="noreferrer" target="_blank">
+                                    Abrir PDF <ArrowUpRight size={18} />
+                                </a>
+                            </div>
+                            <Workbook />
+                        </div>
+                        <section className="module">
+                            <h2>Cartão-resposta</h2>
+                            <div className="grid grid-cols-2 gap-4">
+                                <label>
+                                    Ano
+                                    <select value={year} onChange={(e) => setYear(+e.target.value)}>
+                                        {[...new Set(exams.map((e) => e.year))].map((y) => (
+                                            <option key={y}>{y}</option>
+                                        ))}
+                                    </select>
+                                </label>
+                                <label>
+                                    Dia
+                                    <select value={day} onChange={(e) => setDay(+e.target.value)}>
+                                        <option value={1}>1º dia</option>
+                                        <option value={2}>2º dia</option>
+                                    </select>
+                                </label>
+                            </div>
+                            {papers.some((e) => e.items.some((i) => 'language' in i)) && (
+                                <label>
+                                    Língua estrangeira
+                                    <select value={lang} onChange={(e) => language(e.target.value)}>
+                                        <option value="en">Inglês</option>
+                                        <option value="es">Espanhol</option>
+                                    </select>
+                                </label>
+                            )}
+
+                            <p>Abra o caderno antes de começar. O tempo continua correndo se você sair.</p>
+                            <button
+                                className="primary"
+                                onClick={() => {
+                                    const start = Date.now();
+                                    save('exam:' + start, { year, day, lang, start, answers: {} });
+                                    show('exam:' + start);
+                                }}
+                            >
+                                Iniciar cronômetro
+                            </button>
+                        </section>
+                    </div>
+                    <aside className="module">
+                        <h2>Minhas provas</h2>
+                        {!cards(data).length && (
+                            <p>
+                                Ao iniciar o cronômetro, você poderá retomar a prova aqui e consultar a nota ao
+                                terminar.
+                            </p>
+                        )}
+                        {cards(data).map((card) => (
+                            <button className="line" key={card.start} onClick={() => show('exam:' + card.start)}>
+                                Enem {card.year} · {card.day}º dia · {card.end ? 'Ver resultado' : 'Continuar'} (
+                                {Object.keys(card.answers).length}/90)
+                            </button>
+                        ))}
+                    </aside>
                 </div>
             </section>
         );
@@ -131,6 +157,11 @@ export default function Exams({ data, save }: { data: Store; save: Save }) {
                         new Date(seconds * 1000).toISOString().slice(13, 19)}
                 </b>
                 <span>{blank} em branco</span>
+                <progress
+                    max={list.filter((i) => i.answer).length}
+                    value={list.filter((i) => i.answer).length - blank}
+                    aria-label="Respostas marcadas"
+                />
             </div>
             {c.end ? (
                 book(c).map((e) => {

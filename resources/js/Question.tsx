@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { letters, type Q } from './study';
 import Lesson from './Lesson';
 type Block = {
@@ -91,6 +91,10 @@ export default function Question({
         [done, finish] = useState(!!initial),
         [memo, setMemo] = useState(memoText),
         [topic, setTopic] = useState(false);
+    const feedback = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (done && !join && !initial) feedback.current?.scrollIntoView({ block: 'start' });
+    }, [done, initial, join]);
     const correct = picked === q.answer;
     return (
         <div className="paper">
@@ -154,6 +158,9 @@ export default function Question({
                     </button>
                 )}
             </div>
+            {!done && !join && enabled && (
+                <small className="afterAnswer">Depois de responder, você pode pedir a resolução ao Claude.</small>
+            )}
             {previous && !done && (
                 <button
                     className="line"
@@ -167,7 +174,7 @@ export default function Question({
             )}
             {done && (
                 <>
-                    <div role="status" className={correct ? 'correction success' : 'correction'}>
+                    <div ref={feedback} role="status" className={correct ? 'correction success' : 'correction'}>
                         {correct ? 'Acertou!' : `Você marcou ${picked}. A correta é ${q.answer}.`}
                     </div>
                     {join ? (
@@ -176,6 +183,24 @@ export default function Question({
                         </button>
                     ) : (
                         <>
+                            <div className="tutorModes" aria-label="Ajuda com a questão">
+                                <button aria-pressed={!topic} onClick={() => setTopic(false)}>
+                                    Resolução
+                                </button>
+                                <button aria-pressed={topic} onClick={() => setTopic(true)}>
+                                    Assunto
+                                </button>
+                            </div>
+                            {[false, true].map((t) => (
+                                <div key={String(t)} hidden={t !== topic}>
+                                    <Lesson
+                                        enabled={enabled}
+                                        kind={t ? 'topic' : 'question'}
+                                        id={t ? q.topic : q.id}
+                                        choice={picked}
+                                    />
+                                </div>
+                            ))}
                             {!correct && note && (
                                 <label>
                                     Por que errei?
@@ -197,17 +222,7 @@ export default function Question({
                                         Próxima questão
                                     </button>
                                 )}
-                                <button onClick={() => setTopic(!topic)}>
-                                    {topic ? 'Voltar à questão' : 'Estudar o assunto'}
-                                </button>
                             </div>
-                            <Lesson
-                                key={String(topic)}
-                                enabled={enabled}
-                                kind={topic ? 'topic' : 'question'}
-                                id={topic ? q.topic : q.id}
-                                choice={picked}
-                            />
                         </>
                     )}
                 </>

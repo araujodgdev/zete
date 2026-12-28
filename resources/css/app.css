@@ -2306,3 +2306,341 @@ progress::-webkit-progress-value {
         padding: 9px 12px;
     }
 }
+.workspace .split {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.workspace .split h2 {
+    margin: 0;
+}
+.workspace .split button {
+    color: var(--accent);
+    padding: 9px 0 9px 10px;
+}
+.subjectStrip,
+.tutorModes {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+}
+.subjectStrip button,
+.tutorModes button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid var(--line);
+    background: var(--sheet);
+    padding: 10px 6px;
+    border-radius: 15px;
+    font-size: 15px;
+    flex: 1;
+    min-height: 46px;
+}
+.subjectStrip svg {
+    color: var(--print);
+}
+.darkmode .subjectStrip svg {
+    color: var(--accent);
+}
+.subjectStrip button:hover,
+.subjectStrip button[aria-pressed='true'],
+.tutorModes button[aria-pressed='true'] {
+    background: var(--tint);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+.practiceGrid {
+    grid-template-rows: auto 1fr;
+}
+.filterBox {
+    grid-column: 2;
+    grid-row: 1/3;
+}
+.filterFields label[hidden] {
+    display: none;
+}
+.filterFields label {
+    margin: 15px 0 0;
+}
+.filterFields select {
+    max-width: 100%;
+    text-overflow: ellipsis;
+}
+.practiceTop {
+    gap: 18px;
+}
+.dotMap .gridDots button:hover,
+.workspace .gridDots button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.dotMap .gridDots {
+    color: var(--line);
+    margin: 16px 0;
+}
+.dotMap .gridDots button {
+    border: 2px solid;
+    background: var(--sheet);
+}
+.dotMap .gridDots button.ink {
+    background: var(--ink);
+    border-color: var(--ink);
+}
+.workspace .lesson {
+    margin: 16px 0 22px;
+    overflow-wrap: anywhere;
+}
+.workspace .lesson article p {
+    color: var(--ink);
+}
+.workspace .lesson article {
+    line-height: 1.65;
+}
+.workspace .lesson article :is(ul, ol) {
+    padding-left: 1.5em;
+    list-style: revert;
+}
+.workspace .lesson form {
+    display: grid;
+    gap: 12px;
+}
+.workspace .lesson .choices {
+    margin: 10px 0 0;
+}
+.workspace .lesson .choices button {
+    font-size: 14px;
+}
+.workspace .lesson strong:not(:empty) {
+    display: block;
+    margin: 10px 0 0;
+}
+.workspace .lesson .primary {
+    width: 100%;
+}
+.workspace .lesson input {
+    margin: 0;
+}
+.workspace .lesson h3 {
+    margin-bottom: 10px;
+}
+.tutorModes {
+    max-width: 360px;
+    margin: 18px 0 0;
+}
+.workspace .manuscript label {
+    margin: 14px 0 0;
+}
+.workspace .manuscript input {
+    background: var(--sheet);
+    font-size: 16px;
+}
+.workspace .manuscript h2 {
+    font-size: clamp(23px, 2.3vw, 33px);
+}
+.writingSheet textarea {
+    font-size: 17px;
+    line-height: 1.72;
+}
+.workspace .writing label.grade {
+    font-size: 15px;
+    margin: 0;
+    gap: 8px;
+    font-weight: 600;
+}
+.workspace .writing label.grade input {
+    width: 84px;
+    padding: 9px;
+    margin: 0;
+}
+.writing aside .primary {
+    width: 100%;
+    margin-top: 16px;
+}
+.writing .lesson {
+    margin-bottom: 0;
+}
+.writing .capture {
+    flex-wrap: wrap;
+}
+.writing .upload {
+    flex: 1 1 auto;
+}
+.writing .upload:focus-within {
+    outline: 2px solid var(--accent);
+}
+.writing .module h2,
+.statsHub aside h2,
+.examHub .module h2 {
+    margin-top: 0;
+}
+.workspace .scoreLine span {
+    text-align: right;
+    color: var(--muted);
+    font-size: 15px;
+}
+.workspace .scoreLine small {
+    display: block;
+}
+.workspace .bar {
+    flex-wrap: wrap;
+}
+.workspace .bar progress {
+    flex-basis: 100%;
+    height: 6px;
+    margin: 2px 0;
+}
+.statsHub .accuracy {
+    width: 100%;
+    max-width: 210px;
+}
+.statsHub details,
+.writing details {
+    overflow-wrap: anywhere;
+}
+.examHub .feature a {
+    text-decoration: none;
+}
+@media (max-width: 1140px) {
+    .subjectStrip button {
+        flex-direction: column;
+        font-size: 14px;
+    }
+}
+@media (max-width: 790px) {
+    .filterBox {
+        grid-column: auto;
+        grid-row: auto;
+    }
+    .filterFields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .filterFields label {
+        margin-top: 6px;
+    }
+    .filterFields select {
+        padding: 10px 7px;
+    }
+    .workspace .lesson {
+        padding: 16px;
+    }
+    .workspace .writing .upload {
+        padding: 10px;
+        font-size: 14px;
+    }
+    .subjectStrip button {
+        font-size: clamp(12px, 3.25vw, 15px);
+        padding-inline: 2px;
+    }
+    .workspace .manuscript {
+        grid-template-columns: 1fr 29%;
+    }
+    .workspace .manuscript .featureText {
+        display: contents;
+    }
+    .workspace .manuscript h2 {
+        grid-area: 2/1;
+    }
+    .workspace .manuscript .scienceArt {
+        grid-area: 1/2/3/3;
+    }
+    .workspace .manuscript label {
+        grid-column: 1/-1;
+    }
+}
+@media (max-width: 370px) {
+    .subjectStrip {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .subjectStrip button {
+        flex-direction: row;
+        font-size: 14px;
+    }
+    .filterFields {
+        display: block;
+    }
+}
+.workspace .scoreLine b {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.workspace .correction {
+    scroll-margin-top: clamp(42px, 14vh, 125px);
+}
+.workspace .afterAnswer {
+    display: block;
+    margin-top: 10px;
+}
+.workspace .lesson article strong {
+    display: inline;
+    margin: 0;
+}
+.workspace .weekGoal {
+    background: var(--tint);
+    border: none;
+}
+.weekGoal > b {
+    color: var(--accent);
+}
+.workspace .weekGoal h2 {
+    margin: 8px 0 12px;
+    display: block;
+    font-size: clamp(24px, 2.5vw, 34px);
+    overflow-wrap: anywhere;
+}
+.agendaDays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    margin-top: 20px;
+}
+.agendaDays span {
+    display: grid;
+    place-items: center;
+    width: min(100%, 44px);
+    aspect-ratio: 1;
+    margin: 5px auto 0;
+    border-radius: 50%;
+    font-weight: 650;
+}
+.agendaDays .scheduled span {
+    color: var(--sheet);
+    background: var(--ink);
+}
+.planArea .deskGrid > .module button {
+    width: 100%;
+    margin-top: 9px;
+}
+.mapYear {
+    margin: 20px 0 30px;
+}
+.mapYear strong {
+    font-size: 15px;
+    color: var(--muted);
+}
+.dotMap .mapYear .gridDots {
+    margin-top: 9px;
+    color: color-mix(in srgb, var(--ink) 32%, var(--sheet));
+}
+.workspace .lesson input,
+.writing input,
+.workspace .filterFields select {
+    font-size: 16px;
+}
+@media (max-width: 370px) {
+    .workspace .scoreLine span {
+        font-size: 14px;
+    }
+    .workspace .scoreLine b {
+        font-size: 15px;
+    }
+    .workspace .grade input[type='number'] {
+        padding: 8px 4px;
+    }
+}
