@@ -24,12 +24,13 @@ Abra http://localhost:8000. As questões entram no build do Vite. O servidor lê
 - A autenticação usa sessões do Laravel Go. Após cinco tentativas com o mesmo login e origem, aguarde um minuto.
 - Para a recuperação de senha, rode `go run . queue:work` em outro terminal. MAIL_MAILER=log é para desenvolvimento e não envia e-mails. Proteja os logs que podem conter links de recuperação. Para enviar, configure MAIL_MAILER=resend, RESEND_API_KEY e MAIL_FROM_ADDRESS de domínio verificado no .env.
 - Cole a chave somente em ANTHROPIC_API_KEY no .env e reinicie o servidor. ANTHROPIC_MODEL vem com claude-sonnet-5-6. Confira a disponibilidade do identificador na sua conta.
-- Peça uma explicação depois de responder, selecione um assunto no treino ou informe tema e texto em Redação. O Claude recebe o material e o histórico da conversa. Evite dados pessoais. Confira as notas sugeridas antes de registrar.
+- Peça uma explicação depois de responder, selecione um assunto no treino ou informe o tema e anexe foto ou texto em Redação. O Claude recebe o material e o histórico da conversa. Evite dados pessoais. Confira as notas sugeridas antes de registrar.
 - Há 20 pedidos novos por conta e dia em Recife. Uma falha externa pode consumir uma tentativa. Respostas concluídas ficam salvas por conta. Pedidos idênticos usam o cache.
 
 ## Estudar
 
-Hoje prioriza erros após três dias e depois a área pendente de maior peso. A semana começa na segunda-feira, com dez blocos de cinco questões ou dois blocos por redação. Ajuste o curso e a previsão inicial de 7 de novembro de 2027 em Plano. O Inep ainda não confirmou a data.
+Em Plano, a entrevista guiada funciona sem chave. Escolha objetivo, matérias STEM, assunto, dias, minutos, dificuldade, intervalo de revisão, atividades extras e data. Cada questão vale cinco minutos na estimativa. A semana começa na segunda, conta questões distintas e prioriza a revisão de erros. A previsão inicial é 7 de novembro de 2027.
+Com a chave, o Claude propõe ajustes com base no pedido, no plano, no progresso e nos assuntos com erros. Apenas as preferências validadas entram em vigor ao aplicar. O Claude não edita notas ou contas. A câmera depende do navegador. A foto (até 20 MB) é reduzida localmente e enviada como JPEG ao pedir correção. O cache privado da resposta pode incluir a transcrição. O Inep ainda não confirmou a data.
 
 Abra o PDF e use o cartão de cada dia. O tempo continua ao sair. Com a página aberta, as marcações pendentes ficam no navegador por conta e sincronizam ao reconectar. Abrir a página ou o PDF do zero exige rede. Evite editar o mesmo cartão em dois aparelhos ao mesmo tempo, pois prevalece a revisão mais recente.
 
@@ -37,7 +38,7 @@ O painel usa a última prova finalizada de cada área ou, sem prova, a primeira 
 
 ## Testar
 
-Use um usuário local com permissão para criar bancos de teste. A suíte simula as três modalidades do Claude sem chave real.
+Use um usuário local com permissão para criar bancos de teste. A suíte simula questões, assuntos, redação por texto ou foto e planejamento com Claude sem chave real.
 
 ```sh
 go test ./...

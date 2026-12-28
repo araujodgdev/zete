@@ -5,12 +5,14 @@ import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import { post } from './study';
 export default function Lesson({
+    image,
     kind,
     id,
     choice = '',
     enabled,
     onGrades,
 }: {
+    image?: string;
     kind: string;
     id: string;
     choice?: string;
@@ -25,7 +27,7 @@ export default function Lesson({
         setBusy(true);
         setError('');
         try {
-            const res = await post('claude', { kind, id, choice, history: history.join('\n'), question });
+            const res = await post('claude', { kind, id, choice, image, history: history.join('\n'), question });
             const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
             let answer = '';
             while (true) {
@@ -69,8 +71,8 @@ export default function Lesson({
             )}
             {!enabled ? (
                 <p>
-                    Para {kind === 'essay' ? 'corrigir a redação' : 'ver a explicação'}, defina ANTHROPIC_API_KEY no
-                    .env e reinicie o servidor.
+                    A {kind === 'essay' ? 'correção por IA' : 'explicação por IA'} precisa da chave da Anthropic no
+                    servidor. {kind === 'essay' ? 'Você pode registrar as notas abaixo.' : ''}
                 </p>
             ) : (
                 <form
@@ -94,7 +96,9 @@ export default function Lesson({
                             : history.length
                               ? 'Perguntar'
                               : kind === 'essay'
-                                ? 'Corrigir pela matriz do Enem'
+                                ? image
+                                    ? 'Enviar foto e corrigir'
+                                    : 'Corrigir pela matriz do Enem'
                                 : kind === 'topic'
                                   ? 'Estudar o assunto'
                                   : 'Explicar minha resposta'}

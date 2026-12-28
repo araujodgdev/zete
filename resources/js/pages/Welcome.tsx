@@ -3,10 +3,23 @@ import { session, post, questions, day, type Entry, type Store, type Q } from '.
 import Landing from '../Landing';
 import Question from '../Question';
 import Lesson from '../Lesson';
+import {
+    House,
+    BookOpen,
+    NotebookPen,
+    ClipboardList,
+    ChartNoAxesColumn,
+    CalendarDays,
+    Settings2,
+    LogOut,
+} from 'lucide-react';
+import Home from '../Home';
+import Planner from '../Plan';
 import Dashboard from '../Dashboard';
 import Exams from '../Exams';
 import Essay from '../Essay';
 import { ThemeIcon, notebooks, Wordmark } from '../Brand';
+const icons = [House, BookOpen, ClipboardList, NotebookPen, ChartNoAxesColumn, CalendarDays];
 const menu = ['Hoje', 'Treino', 'Provas', 'Redação', 'Progresso', 'Plano'];
 function Access({ mode, set }: { mode: string; set: (v: string) => void }) {
     const [error, fail] = useState(''),
@@ -191,6 +204,16 @@ export default function Welcome({
         bump((r) => r + 1);
         window.scrollTo(0, 0);
     }
+    function guided(item: Q) {
+        filter([
+            item.subject,
+            data.plan?.topic === item.name ? item.name : '',
+            data.plan?.level && item.level === data.plan.level ? item.level : '',
+            '',
+            '',
+        ]);
+        start(item);
+    }
     const values = (i: Q) => [i.subject, i.name, i.level, String(i.year)];
     const available = questions.filter((i) =>
         filters.every(
@@ -198,12 +221,19 @@ export default function Welcome({
         ),
     );
     const due = questions.filter(
-        (i) => data[i.id] && data[i.id].choice !== i.answer && Date.now() - data[i.id].at >= 3 * day,
+        (i) =>
+            data[i.id] &&
+            data[i.id].choice !== i.answer &&
+            Date.now() - data[i.id].at >= (data.plan?.review || 3) * day,
     );
     const next = available.find((i) => !data[i.id]) || available[(available.indexOf(q!) + 1) % available.length];
 
     return (
-        <div className={'shell ' + (!user && !mode ? 'showLanding ' : '') + color + (dark ? ' darkmode' : '')}>
+        <div
+            className={
+                'shell ' + (user ? 'workspace ' : !mode ? 'showLanding ' : '') + color + (dark ? ' darkmode' : '')
+            }
+        >
             <header>
                 <div className="wrap row">
                     <button className="brand" onClick={() => navigate('Hoje')}>
@@ -213,27 +243,27 @@ export default function Welcome({
                         <nav className="publicLinks" aria-label="Conheça o Gabarita">
                             <a href="#assuntos">Assuntos</a>
                             <a href="#provas">Provas</a>
-                            <a href="#ufpe">Plano UFPE</a>
+                            <a href="#plano">Plano de estudos</a>
+                        </nav>
+                    )}
+                    {user && (
+                        <nav className="appNav" aria-label="Principal">
+                            {menu.map((v, i) => {
+                                const Icon = icons[i];
+                                return (
+                                    <button
+                                        key={v}
+                                        aria-current={v === page ? 'page' : undefined}
+                                        onClick={() => navigate(v)}
+                                    >
+                                        <Icon size={21} strokeWidth={2} aria-hidden />
+                                        {v}
+                                    </button>
+                                );
+                            })}
                         </nav>
                     )}
                     <div className="row tools">
-                        {user && (
-                            <div className="row swatches" role="group" aria-label="Cor do caderno">
-                                {notebooks.map(({ color: c }) => (
-                                    <button
-                                        key={c}
-                                        title={c}
-                                        aria-label={c}
-                                        aria-pressed={color === c}
-                                        className={c}
-                                        onClick={() => {
-                                            localStorage.color = c;
-                                            paint(c);
-                                        }}
-                                    />
-                                ))}
-                            </div>
-                        )}
                         <button
                             className="themeToggle"
                             type="button"
@@ -247,21 +277,57 @@ export default function Welcome({
                             <ThemeIcon dark={dark} />
                         </button>
                         {user ? (
-                            <button
-                                title={user.email}
-                                onClick={async () => {
-                                    await sync();
-                                    try {
-                                        await post('conta', { action: 'logout' });
-                                        sessionStorage.removeItem(active);
-                                        location.replace('/');
-                                    } catch {
-                                        report('Conecte-se para sair da conta.');
+                            <details
+                                className="preferences"
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Escape') {
+                                        e.currentTarget.open = false;
+                                        e.currentTarget.querySelector('summary')?.focus();
                                     }
                                 }}
+                                onBlur={(e) => {
+                                    if (!e.currentTarget.contains(e.relatedTarget as Node))
+                                        e.currentTarget.open = false;
+                                }}
                             >
-                                Sair
-                            </button>
+                                <summary aria-label="Preferências da conta">
+                                    <Settings2 size={21} />
+                                </summary>
+                                <div className="accountMenu">
+                                    <strong>{user.email}</strong>
+                                    <small>Cor do caderno</small>
+                                    <div className="row swatches" role="group" aria-label="Cor do caderno">
+                                        {notebooks.map(({ color: c }) => (
+                                            <button
+                                                key={c}
+                                                title={c}
+                                                aria-label={c}
+                                                aria-pressed={color === c}
+                                                className={c}
+                                                onClick={() => {
+                                                    localStorage.color = c;
+                                                    paint(c);
+                                                }}
+                                            />
+                                        ))}
+                                    </div>
+                                    <button
+                                        title={user.email}
+                                        onClick={async () => {
+                                            await sync();
+                                            try {
+                                                await post('conta', { action: 'logout' });
+                                                sessionStorage.removeItem(active);
+                                                location.replace('/');
+                                            } catch {
+                                                report('Conecte-se para sair da conta.');
+                                            }
+                                        }}
+                                    >
+                                        <LogOut size={17} /> Sair
+                                    </button>
+                                </div>
+                            </details>
                         ) : (
                             <>
                                 <button onClick={() => set('login')}>Entrar</button>
@@ -278,15 +344,6 @@ export default function Welcome({
                         )}
                     </div>
                 </div>
-                {user && (
-                    <nav className="wrap">
-                        {menu.map((v) => (
-                            <button key={v} aria-current={v === page ? 'page' : undefined} onClick={() => navigate(v)}>
-                                {v}
-                            </button>
-                        ))}
-                    </nav>
-                )}
             </header>
             {status && <div role="status">{status}</div>}
             <main className="wrap">
@@ -315,6 +372,7 @@ export default function Welcome({
                                 previous={!initial ? data[q.id]?.choice : ''}
                                 enabled={enabled}
                                 q={q}
+                                review={data.plan?.review || 3}
                                 memoText={data['note' + q.id]}
                                 initial={initial}
                                 submit={(a) => answer(q, a)}
@@ -328,6 +386,23 @@ export default function Welcome({
                     ) : (
                         <section className="paper">
                             <h1>Treino</h1>
+                            <p>
+                                Escolha a matéria e refine a lista. Os pontos preenchidos indicam questões respondidas.
+                            </p>
+                            {data.plan && (
+                                <button
+                                    className="secondary"
+                                    onClick={() => {
+                                        const p = data.plan;
+                                        const subject =
+                                            questions.find((q) => q.name === p.topic && p.focus.includes(q.subject))
+                                                ?.subject || p.focus[0];
+                                        filter([subject, p.topic, p.level === 'Mista' ? '' : p.level, '', '']);
+                                    }}
+                                >
+                                    Usar foco do plano
+                                </button>
+                            )}
                             <div className="grid gap-5 sm:grid-cols-2">
                                 {['Matéria', 'Assunto', 'Dificuldade', 'Ano', 'Situação'].map((name, j) => (
                                     <label key={name}>
@@ -390,14 +465,12 @@ export default function Welcome({
                     <Exams {...{ data, save }} />
                 ) : page === 'Redação' ? (
                     <Essay {...{ data, save, enabled }} />
+                ) : page === 'Progresso' ? (
+                    <Dashboard data={data} start={guided} />
+                ) : page === 'Plano' ? (
+                    <Planner {...{ data, save, enabled, navigate }} start={guided} />
                 ) : (
-                    <Dashboard
-                        {...{ data, save, due, page, navigate }}
-                        start={(item) => {
-                            filter(['', '', '', '', '']);
-                            start(item);
-                        }}
-                    />
+                    <Home {...{ data, due, navigate }} start={guided} />
                 )}
             </main>
         </div>

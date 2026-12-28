@@ -3,11 +3,15 @@ package feature_test
 import (
 	"app/database/factories"
 	"app/tests"
+	"bytes"
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"go.laravel.com/mail"
 	"go.laravel.com/mailtest"
+	"image"
+	"image/jpeg"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -44,6 +48,11 @@ func TestConsultations(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 	t.Setenv("ANTHROPIC_API_KEY", rand.Text())
+	var photo bytes.Buffer
+	if err := jpeg.Encode(&photo, image.NewRGBA(image.Rect(0, 0, 10, 10)), nil); err != nil {
+		t.Fatal(err)
+	}
+	encoded := base64.StdEncoding.EncodeToString(photo.Bytes())
 	calls := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
@@ -69,6 +78,12 @@ func TestConsultations(t *testing.T) {
 		if calls == 3 && !strings.Contains(prompt, "intervenção") {
 			t.Error("missing rubric")
 		}
+		if calls == 4 && (len(blocks) != 2 || blocks[0].Type != "image" || !strings.Contains(string(raw), encoded) || !strings.Contains(prompt, "transcreva")) {
+			t.Error("missing photo")
+		}
+		if calls == 5 && (!strings.Contains(prompt, "STEM") || !strings.Contains(prompt, "Sessão curta") || !strings.Contains(prompt, "Biologia")) {
+			t.Error("missing plan")
+		}
 		fmt.Fprint(w, "data: {\"type\":\"content_block_delta\",\"delta\":{\"text\":\"Explicação\"}}\n\n")
 		w.(http.Flusher).Flush()
 		fmt.Fprint(w, "data: {\"type\":\"message_stop\"}\n\n")
@@ -78,10 +93,10 @@ func TestConsultations(t *testing.T) {
 	base := http.DefaultTransport
 	http.DefaultTransport = localTransport{target, base}
 	defer func() { http.DefaultTransport = base }()
-	for _, input := range []map[string]string{{"kind": "question", "id": "2022-103", "choice": "B"}, {"kind": "topic", "id": "ops"}, {"kind": "essay", "id": "Tema e texto"}, {"kind": "topic", "id": "ops"}} {
+	for _, input := range []map[string]string{{"kind": "question", "id": "2022-103", "choice": "B"}, {"kind": "topic", "id": "ops"}, {"kind": "essay", "id": "Tema e texto"}, {"kind": "topic", "id": "ops"}, {"kind": "essay", "id": "Tema", "image": encoded}, {"kind": "plan", "id": "Biologia", "question": "Sessão curta"}} {
 		client.ActingAs(&user).WithHeader("X-Study-Account", user.AuthIdentifier()).PostJSON("/claude", input).AssertOK().AssertSee("Explicação")
 	}
-	if calls != 3 {
+	if calls != 5 {
 		t.Fatalf("expected cached reply, got %d requests", calls)
 	}
 }

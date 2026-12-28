@@ -1,7 +1,8 @@
+import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { notebooks, SubjectPicker } from './Brand';
 import Question from './Question';
-import { questions, letters, areas, exams, topics, fmt, courses } from './study';
+import { questions, letters, areas, exams, topics, fmt } from './study';
 import { score } from './score';
 const samples = notebooks.map((b) => questions.find((q) => q.id === b.id)!);
 const years = [...new Set(exams.map((e) => e.year))];
@@ -121,14 +122,14 @@ export default function Landing({
     const [year, selectYear] = useState(2025);
     const [area, setArea] = useState('MT');
     const [scenario, setScenario] = useState('even');
-    const [course, setCourse] = useState(Number(sessionStorage.targetCourse || 0));
+    const [sessions, setSessions] = useState(4);
     const index = Math.max(
         0,
         notebooks.findIndex((b) => b.color === color),
     );
     const q = samples[index],
         total = answers.filter(Boolean).length;
-    const target = courses[course];
+
     const exam = exams.find((e) => e.year === year && e.area === area)!;
     const items = exam.items.filter((i) => !('language' in i) || i.language === 'en');
     const result = score(area, items, (i) =>
@@ -253,7 +254,9 @@ export default function Landing({
                             <span>
                                 Enem {year} · {e.day}º dia
                             </span>
-                            <span>Abrir PDF ↗</span>
+                            <span>
+                                Abrir PDF <ArrowUpRight aria-hidden size={16} style={{ display: 'inline' }} />
+                            </span>
                         </a>
                     ))}
                 </div>
@@ -296,48 +299,52 @@ export default function Landing({
                     </small>
                 </div>
             </section>
-            <section className="studySection" id="ufpe">
+            <section className="studySection" id="plano">
                 <div>
-                    <h2>Seu curso na UFPE</h2>
-                    <p>Cortes da chamada regular do Sisu 2026 para ampla concorrência no Recife.</p>
+                    <h2>Seu plano de estudos</h2>
+                    <p>
+                        Escolha o foco entre matemática, física, química e biologia. A entrevista combina as matérias
+                        com seu tempo disponível.
+                    </p>
                 </div>
                 <div>
-                    {courses.map((c, i) => (
-                        <button
-                            key={c.name}
-                            className="line coursePick"
-                            aria-pressed={course === i}
-                            onClick={() => {
-                                setCourse(i);
-                                sessionStorage.targetCourse = String(i);
-                            }}
-                        >
-                            <span>{c.name}</span>
-                            <b>{fmt(c.cut)}</b>
-                        </button>
-                    ))}
+                    <label>
+                        Quantos dias por semana?
+                        <select value={sessions} onChange={(e) => setSessions(Number(e.target.value))}>
+                            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                                <option key={n} value={n}>
+                                    {n} {n === 1 ? 'dia' : 'dias'}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <p>Em sessões de 30 minutos, você pode treinar cerca de {sessions * 6} questões por semana.</p>
                 </div>
             </section>
             <section className="studySection goals">
                 <div>
-                    <h2>Uma semana de estudo</h2>
+                    <h2>Uma semana de exatas e ciências</h2>
                     <p>
-                        Para {target.name}, a meta de cada área acompanha seu peso na seleção. Dois blocos de redação
-                        equivalem a um texto.
+                        Exemplo com prioridade em {q.subject}. No seu plano, você também pode incluir simulados e
+                        redações.
                     </p>
                 </div>
                 <div>
-                    {areaKeys.map((a, i) => (
-                        <div className="weekRow" key={a}>
-                            <b>{areas[a]}</b>
-                            <span aria-label={'Peso ' + target.weights[i]}>
-                                {Array.from({ length: target.weights[i] }, (_, j) => (
-                                    <i key={j} />
-                                ))}
-                            </span>
-                            <span>{i === 4 ? '1 redação' : target.weights[i] * 5 + ' questões'}</span>
-                        </div>
-                    ))}
+                    {notebooks.map((_, i) => {
+                        const b = notebooks[(index + i) % 4];
+                        const n = Math.floor((sessions + 3 - i) / 4);
+                        return (
+                            <div key={b.id} className="weekRow">
+                                <b>{b.subject}</b>
+                                <span>
+                                    {Array.from({ length: n }, (_, j) => (
+                                        <i key={j} />
+                                    ))}
+                                </span>
+                                <span>{n * 6} questões</span>
+                            </div>
+                        );
+                    })}
                 </div>
             </section>
             <section className="signupStrip">

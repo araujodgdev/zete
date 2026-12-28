@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { score, type Item } from './score';
 import { session, exams, areas, letters, fmt, type Store, type Save } from './study';
@@ -92,7 +93,7 @@ export default function Exams({ data, save }: { data: Store; save: Save }) {
                 <p>{papers.map((e) => areas[e.area]).join(' e ')} · 90 questões</p>
                 <div className="row">
                     <a target="_blank" rel="noreferrer" href={papers[0].booklet_url}>
-                        Abrir PDF do Inep ↗
+                        Abrir PDF do Inep <ArrowUpRight aria-hidden size={16} style={{ display: 'inline' }} />
                     </a>
                     <button
                         className="primary"
@@ -123,7 +124,7 @@ export default function Exams({ data, save }: { data: Store; save: Save }) {
             {list.some((i) => i.language) && <small>{c.lang === 'en' ? 'Inglês' : 'Espanhol'}</small>}
             <div className="bar row justify-between">
                 <a target="_blank" rel="noreferrer" href={book(c)[0].booklet_url}>
-                    Ver PDF ↗
+                    Ver PDF <ArrowUpRight aria-hidden size={16} style={{ display: 'inline' }} />
                 </a>
                 <b>
                     {String(Math.floor(seconds / 3600)).padStart(2, '0') +

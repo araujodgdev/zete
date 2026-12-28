@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { letters, type Q } from './study';
 import Lesson from './Lesson';
@@ -62,6 +63,7 @@ function Content({ b, label }: { b: Block; label: string }) {
     return <p className={b.type}>{rich(b.text)}</p>;
 }
 export default function Question({
+    review = 3,
     onPick,
     previous,
     memoText = '',
@@ -73,6 +75,7 @@ export default function Question({
     enabled,
     join,
 }: {
+    review?: number;
     onPick?: (a: string) => void;
     previous?: string;
     memoText?: string;
@@ -94,7 +97,7 @@ export default function Question({
             <div className="questionHead">
                 <h2>Questão {q.n}</h2>
                 <a href={q.url} target="_blank" rel="noreferrer">
-                    Enem {q.year} ↗
+                    Enem {q.year} <ArrowUpRight aria-hidden size={16} style={{ display: 'inline' }} />
                 </a>
             </div>
             <div className="meta">
@@ -183,7 +186,9 @@ export default function Question({
                                             note(e.target.value);
                                         }}
                                     />
-                                    <small>Revisão em 3 dias.</small>
+                                    <small>
+                                        Revisão em {review} {review === 1 ? 'dia' : 'dias'}.
+                                    </small>
                                 </label>
                             )}
                             <div className="row">

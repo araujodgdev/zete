@@ -1,3 +1,4 @@
+@import './figtree.css';
 @import './font.css';
 @import 'tailwindcss';
 @import '@fontsource-variable/dm-sans';
@@ -1517,5 +1518,701 @@ progress::-webkit-progress-value {
     }
     .intro {
         padding-block: 12px;
+    }
+}
+.workspace {
+    --bg: #fafbf9;
+    --line: #e1e5e5;
+    --ink: #192125;
+    --muted: #596566;
+    --rail: clamp(192px, 17vw, 248px);
+    padding-left: var(--rail);
+    font:
+        16px/1.48 Figtree,
+        sans-serif;
+    --tint: color-mix(in srgb, var(--color) 9%, var(--sheet));
+}
+.workspace.darkmode {
+    --bg: #131615;
+    --line: #363b3b;
+    --ink: #f5f7f5;
+    --sheet: #1d2121;
+    --muted: #b9c2c3;
+}
+.workspace :is(button, label, input, textarea, select, h1, h2, h3, .primary, .option div, .print) {
+    font-family: Figtree, sans-serif;
+}
+.workspace :is(h1, h2, h3) {
+    color: var(--ink);
+    font-weight: 750;
+    letter-spacing: -0.032em;
+    line-height: 1.12;
+}
+.workspace h1 {
+    font-size: clamp(32px, 3.2vw, 44px);
+    margin: 0 0 24px;
+}
+.workspace h2 {
+    font-size: 23px;
+    margin: 0 0 16px;
+}
+.workspace h3 {
+    font-size: 20px;
+}
+.workspace :is(p, small) {
+    color: var(--muted);
+}
+.workspace .print p,
+.workspace .option p {
+    color: var(--ink);
+}
+.workspace [role='alert'] {
+    color: var(--red);
+}
+.workspace a,
+.workspace button {
+    font-weight: 650;
+}
+.workspace button:hover {
+    text-decoration: none;
+}
+.workspace .primary,
+.workspace .secondary,
+.upload,
+.choices button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 14px;
+    padding: 12px 20px;
+    font-size: 16px;
+}
+.workspace .primary {
+    font-weight: 730;
+    min-height: 47px;
+}
+.workspace .primary:not(:disabled):hover {
+    filter: brightness(0.94);
+}
+.workspace .secondary,
+.upload,
+.choices button {
+    border: 1.5px solid var(--line);
+    background: var(--sheet);
+}
+.workspace .secondary:hover,
+.upload:hover,
+.choices button:hover,
+.workspace summary:hover,
+.workspace .line:hover {
+    color: var(--accent);
+}
+.workspace header {
+    margin: 0;
+    background: none;
+    border: 0;
+}
+.workspace header > .wrap {
+    width: var(--rail);
+    position: fixed;
+    inset: 0 auto 0 0;
+    background: var(--sheet);
+    border-right: 1px solid var(--line);
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-flow: column;
+    gap: 30px;
+    padding: 28px 18px;
+    z-index: 20;
+}
+.workspace .brand {
+    width: min(162px, 94%);
+    margin-left: 6px;
+}
+.appNav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow: auto;
+}
+.appNav button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 17px;
+    min-height: 49px;
+}
+.appNav button:hover,
+.appNav button[aria-current] {
+    background: var(--tint);
+    color: var(--accent);
+}
+.workspace .tools {
+    margin-top: auto;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+}
+.preferences {
+    width: auto;
+    padding: 0;
+    position: relative;
+    border: 0;
+}
+.preferences summary {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    list-style: none;
+    border-radius: 50%;
+    background: var(--bg);
+}
+.preferences summary::-webkit-details-marker {
+    display: none;
+}
+.accountMenu {
+    position: absolute;
+    left: -105px;
+    bottom: 56px;
+    width: 245px;
+    border-radius: 18px;
+    background: var(--sheet);
+    border: 1.5px solid var(--line);
+    padding: 18px;
+}
+.accountMenu .swatches {
+    gap: 10px;
+    margin: 12px 0;
+}
+.accountMenu button[title]:last-child:not([aria-pressed]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.workspace main.wrap {
+    max-width: 1100px;
+    width: 91%;
+    padding-top: clamp(32px, 5vw, 68px);
+}
+.workspace .paper,
+.module,
+.coach {
+    padding: clamp(22px, 2.3vw, 36px);
+    border-radius: 23px;
+    border: 1px solid var(--line);
+    background: var(--sheet);
+    min-width: 0;
+}
+.workspace main > .paper {
+    max-width: 900px;
+}
+.pageTitle,
+.weekPicker,
+.capture,
+.prompt,
+.module h2,
+.coach h3,
+.textAction,
+.resume {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.pageTitle,
+.weekPicker,
+.resume {
+    justify-content: space-between;
+}
+.pageTitle {
+    margin-bottom: 26px;
+}
+.pageTitle h1,
+.coach h3,
+.prompt h2 {
+    margin: 0;
+}
+.pageTitle span {
+    color: var(--muted);
+    font-weight: 550;
+}
+.deskGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.88fr) minmax(305px, 1fr);
+    align-items: start;
+    gap: clamp(20px, 2.5vw, 36px);
+}
+.flow {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+.feature {
+    background: color-mix(in srgb, var(--color) 16%, var(--sheet));
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(118px, 1fr);
+    position: relative;
+    align-items: center;
+    min-height: 270px;
+    border-radius: 25px;
+    padding: clamp(22px, 2.3vw, 34px);
+    isolation: isolate;
+}
+.featureText {
+    position: relative;
+    z-index: 1;
+}
+.featureText > b {
+    color: var(--print);
+    font-weight: 720;
+}
+.darkmode .featureText > b {
+    color: var(--ink);
+}
+.feature h2 {
+    font-size: clamp(27px, 2.55vw, 37px);
+    margin: 10px 0;
+    text-wrap: balance;
+}
+.feature p {
+    margin: 0 0 22px;
+    font-size: 15px;
+    color: var(--ink);
+}
+.feature .primary,
+.feature .primary:hover {
+    background: var(--ink);
+    color: var(--sheet);
+    border-radius: 30px;
+}
+.scienceArt {
+    width: 114%;
+    margin-left: -5%;
+    color: var(--print);
+}
+.darkmode .scienceArt {
+    color: #fff;
+}
+.paths {
+    padding: 8px 0;
+}
+.pathItem {
+    display: grid;
+    width: 100%;
+    min-height: 82px;
+    grid-template-columns: 52px 1fr minmax(60px, 18%) 20px;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+    border-top: 1px solid var(--line);
+    padding: 12px 4px;
+}
+.pathItem:hover,
+.taskList button:hover {
+    background: color-mix(in srgb, var(--color) 5%, transparent);
+}
+.subjectIcon {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    background: color-mix(in srgb, var(--color) 16%, var(--sheet));
+    color: var(--print);
+    border-radius: 16px;
+}
+.darkmode .subjectIcon {
+    color: color-mix(in srgb, var(--color) 48%, white);
+}
+.pathItem strong {
+    font-size: 18px;
+}
+.pathItem small,
+.taskList small {
+    margin: 2px 0;
+}
+.pathStats {
+    text-align: right;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.workspace progress {
+    height: 8px;
+    background: var(--line);
+    margin: 6px 0;
+}
+.workspace progress::-webkit-progress-bar {
+    background: var(--line);
+}
+.workspace aside .module {
+    padding: 24px;
+}
+.module p {
+    margin: 12px 0;
+}
+.weekdays {
+    display: flex;
+    justify-content: space-between;
+    gap: 2px;
+    margin: 16px 0 20px;
+}
+.weekdays > div {
+    text-align: center;
+}
+.weekdays small {
+    font-size: 12px;
+    font-weight: 600;
+}
+.weekdays span {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 14px;
+}
+.weekdays .current span {
+    outline: 2px solid var(--accent);
+    font-weight: 750;
+    color: var(--accent);
+}
+.weekdays .activeDay {
+    background: var(--color);
+    color: var(--on) !important;
+}
+.week .secondary {
+    width: 100%;
+    margin-top: 12px;
+}
+.textAction {
+    color: var(--accent);
+}
+.resume {
+    background: var(--sheet);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    padding: 12px 15px;
+}
+.workspace .line {
+    gap: 15px;
+}
+.interview {
+    width: min(100%, 760px);
+    margin: 0 auto;
+}
+.steps {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+}
+.steps i {
+    width: 20%;
+    height: 6px;
+    border-radius: 8px;
+    background: var(--line);
+}
+.steps .lit {
+    background: var(--color);
+}
+.prompt {
+    margin: 20px 0;
+}
+.prompt > svg,
+.coach h3 svg {
+    color: var(--accent);
+    flex: none;
+}
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0;
+}
+.choices button {
+    padding: 10px 15px;
+}
+.choices button[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--tint);
+    color: var(--accent);
+}
+.reply {
+    display: block;
+    text-align: left;
+    background: var(--tint);
+    border-radius: 17px 17px 3px 17px;
+    padding: 9px 15px;
+    margin: 7px 0 7px auto;
+    font-size: 14px;
+}
+.interview .coach {
+    background: var(--bg);
+    padding: 16px 18px;
+    margin-top: 22px;
+}
+.coach .primary {
+    margin-top: 10px;
+}
+.taskList > :is(div, button) {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    text-align: left;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+}
+.taskDay {
+    font-weight: 650;
+    color: var(--accent);
+    min-width: 32px;
+}
+.taskList svg {
+    margin-left: auto;
+    width: 18px;
+    flex: none;
+}
+.weekPicker {
+    margin: 18px 0;
+}
+.weekPicker button {
+    width: 44px;
+    display: grid;
+    place-items: center;
+}
+.taskList + .secondary {
+    margin-top: 20px;
+}
+.capture {
+    flex-wrap: wrap;
+}
+.workspace .capture .upload {
+    margin: 0;
+    cursor: pointer;
+    display: inline-flex;
+    position: relative;
+}
+.upload:focus-within {
+    outline: 3px solid var(--accent);
+}
+.workspace .upload input[type='file'] {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+.essayPreview {
+    max-height: 490px;
+    border-radius: 12px;
+    object-fit: contain;
+}
+.essayPreview + .row button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.workspace label.grade input {
+    width: 110px;
+}
+.workspace .option {
+    min-height: 48px;
+}
+@media (max-width: 1140px) {
+    .workspace {
+        --rail: 176px;
+    }
+    .workspace header > .wrap {
+        padding: 19px 12px;
+    }
+    .appNav button {
+        padding-inline: 13px;
+    }
+    .deskGrid {
+        grid-template-columns: minmax(0, 1fr) 290px;
+        gap: 18px;
+    }
+    .workspace aside .module {
+        padding: 18px;
+    }
+    .workspace main.wrap {
+        width: 94%;
+    }
+    .feature {
+        grid-template-columns: minmax(0, 1fr) 112px;
+    }
+    .pathItem {
+        gap: 10px;
+    }
+}
+@media (max-width: 965px) {
+    .workspace {
+        padding-left: 0;
+        padding-bottom: calc(94px + env(safe-area-inset-bottom));
+    }
+    .workspace header > .wrap {
+        flex-direction: row;
+        position: relative;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 4%;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+    }
+    .workspace .brand {
+        width: 144px;
+        margin: 0;
+    }
+    .workspace .tools {
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        width: auto;
+        position: static;
+    }
+    .workspace .tools > button:first-of-type {
+        position: static;
+    }
+    .accountMenu {
+        right: 0;
+        left: auto;
+        top: 55px;
+        bottom: auto;
+    }
+    .appNav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0;
+        padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
+        background: var(--sheet);
+        border-top: 1px solid var(--line);
+    }
+    .appNav button {
+        flex-direction: column;
+        justify-content: center;
+        padding: 5px 0;
+        gap: 3px;
+        font-size: clamp(11px, 2.9vw, 14px);
+        border-radius: 12px;
+        min-height: 52px;
+        letter-spacing: -0.02em;
+    }
+    .workspace main.wrap {
+        padding-top: 24px;
+        width: 92%;
+    }
+    .workspace :is(button, input, select, summary, textarea) {
+        scroll-margin-bottom: 100px;
+    }
+    .workspace .bar {
+        top: 0;
+    }
+}
+@media (max-width: 790px) {
+    .deskGrid {
+        grid-template-columns: 100%;
+    }
+    .workspace .paper,
+    .module,
+    .coach {
+        padding: 19px 16px;
+    }
+    .pageTitle {
+        margin-bottom: 16px;
+    }
+    .pageTitle span {
+        font-size: 14px;
+    }
+    .workspace h1 {
+        font-size: 30px;
+    }
+    .workspace h2 {
+        font-size: 21px;
+    }
+    .feature {
+        min-height: 220px;
+        grid-template-columns: minmax(0, 1fr) 30%;
+        padding: 20px;
+    }
+    .feature h2 {
+        font-size: 26px;
+    }
+    .feature .primary {
+        padding: 12px 15px;
+        font-size: 15px;
+    }
+    .feature p {
+        font-size: 14px;
+        margin-bottom: 16px;
+    }
+    .pathItem {
+        grid-template-columns: 44px 1fr 52px 16px;
+        gap: 10px;
+        min-height: 74px;
+        padding: 10px 0;
+    }
+    .pathItem strong {
+        font-size: 16px;
+    }
+    .pathItem small {
+        font-size: 13px;
+    }
+    .subjectIcon {
+        height: 42px;
+        width: 42px;
+        border-radius: 13px;
+    }
+    .flow {
+        gap: 15px;
+    }
+    .workspace .capture .upload {
+        font-size: 14px;
+        padding: 10px;
+    }
+    .workspace .paper .row {
+        column-gap: 12px;
+    }
+    .workspace .paper .grade input {
+        width: 90px;
+    }
+    .workspace .answerRow button {
+        font-size: 15px;
+    }
+}
+@media (max-width: 375px) {
+    .appNav button {
+        font-size: 10px;
+    }
+    .feature {
+        grid-template-columns: minmax(0, 1fr) 25%;
+    }
+    .feature h2 {
+        font-size: 23px;
+    }
+    .feature .primary svg {
+        display: none;
+    }
+    .weekdays span {
+        width: 26px;
+        height: 26px;
+    }
+    .pathItem {
+        grid-template-columns: 40px 1fr 47px 14px;
+        gap: 6px;
     }
 }
