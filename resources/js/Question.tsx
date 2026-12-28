@@ -1,3 +1,4 @@
+import { Zete } from './Zete';
 import { ArrowUpRight } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { letters, type Q } from './study';
@@ -175,6 +176,11 @@ export default function Question({
             {done && (
                 <>
                     <div ref={feedback} role="status" className={correct ? 'correction success' : 'correction'}>
+                        {!join && (
+                            <span aria-hidden="true">
+                                <Zete mood={correct ? 'proud' : 'curious'} />
+                            </span>
+                        )}
                         {correct ? 'Acertou!' : `Você marcou ${picked}. A correta é ${q.answer}.`}
                     </div>
                     {join ? (

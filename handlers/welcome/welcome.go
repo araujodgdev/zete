@@ -60,7 +60,7 @@ func Account(r *web.Request) *web.Response {
 	}
 	if f.Action == "forgot" {
 		if auth.SendResetLinkWith(r, f.Email, func(ctx context.Context, user *models.User, link string) error {
-			return mailer.To(user).Queue(ctx, mailer.Message{Subject: "Gabarita · Redefinir senha", Text: "Abra o link para escolher uma nova senha. Se você não pediu a troca, ignore este e-mail.\n" + link})
+			return mailer.To(user).Queue(ctx, mailer.Message{Subject: "zete · Redefinir senha", Text: "Abra o link para escolher uma nova senha. Se você não pediu a troca, ignore este e-mail.\n" + link})
 		}) != nil {
 			return problem("Aguarde um minuto e tente novamente.")
 		}

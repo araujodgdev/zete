@@ -1,4 +1,5 @@
-import { ArrowRight, Check, ChevronRight, CalendarDays, History } from 'lucide-react';
+import { Zete } from './Zete';
+import { ArrowRight, Check, ChevronRight, CalendarDays } from 'lucide-react';
 import { session, type Store, type Q, questions, day, today } from './study';
 import { notebooks } from './Brand';
 import { agenda, completion, weekday, weekdays, monday, defaults, type Task } from './planner';
@@ -266,7 +267,8 @@ export default function Home({
                     </section>
                     <section className="module">
                         <h2>
-                            <History size={21} /> Revisões
+                            Revisões
+                            <Zete mood={due.length ? 'focus' : 'rest'} />
                         </h2>
                         {due.length > 0 ? (
                             due.map((q) => (

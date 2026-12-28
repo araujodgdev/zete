@@ -1,3 +1,4 @@
+import { Zete } from './Zete';
 import { useState, useRef, useEffect } from 'react';
 import { post, today, questions, type Store, type Save } from './study';
 import { agenda, subjects, weekdays, readPlan, valid, type Plan } from './planner';
@@ -195,7 +196,12 @@ export default function PlanChat({
         <section className="dialogue">
             <div className="thread" role="log" aria-label="Conversa sobre o plano">
                 <div className="said">
-                    <strong>Gabarita</strong>
+                    <strong className="mateLabel">
+                        <span aria-hidden="true">
+                            <Zete />
+                        </span>{' '}
+                        Zete
+                    </strong>
                     <p>{intro}</p>
                     {!active && <span>Pode começar pelo que está mais difícil hoje.</span>}
                 </div>
@@ -203,7 +209,12 @@ export default function PlanChat({
                     <div key={i}>
                         <p className="mine">{user}</p>
                         <div className="said">
-                            <strong>Gabarita</strong>
+                            <strong className="mateLabel">
+                                <span aria-hidden="true">
+                                    <Zete />
+                                </span>{' '}
+                                Zete
+                            </strong>
                             <p>{reply}</p>
                         </div>
                     </div>

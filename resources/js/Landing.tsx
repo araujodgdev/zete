@@ -1,3 +1,4 @@
+import { Zete, StudyMate, Paw } from './Zete';
 import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { notebooks, SubjectPicker } from './Brand';
@@ -8,104 +9,134 @@ const samples = notebooks.map((b) => questions.find((q) => q.id === b.id)!);
 const years = [...new Set(exams.map((e) => e.year))];
 const areaKeys = Object.keys(areas);
 function AnswerSheet({ index, answers, picked }: { index: number; answers: string[]; picked: string }) {
+    const mood = answers[index] ? (answers[index] === samples[index].answer ? 'proud' : 'curious') : 'focus';
     return (
-        <svg
-            className="sheetArt"
-            viewBox="0 0 490 305"
-            role="img"
-            aria-label={'Cartão de treino. ' + answers.filter(Boolean).length + ' de quatro questões respondidas.'}
-        >
-            <g transform="translate(43 34) rotate(-8 165 120)">
-                <rect x="18" y="21" width="325" height="233" rx="12" fill="#101329" opacity=".32" />
-                <rect
-                    x="10"
-                    y="14"
-                    width="325"
-                    height="233"
-                    rx="12"
-                    fill="#bbc3dc"
-                    stroke="#15172a"
-                    strokeWidth="2.5"
-                />
-                <rect x="6" y="7" width="325" height="234" rx="12" fill="#e8ecf9" stroke="#15172a" strokeWidth="2.5" />
-                <rect width="325" height="234" rx="12" fill="#fffef7" stroke="#15172a" strokeWidth="2.5" />
-                <g fill="#171b31">
-                    {Array.from({ length: 16 }, (_, i) => (
-                        <rect key={i} x="12" y={15 + i * 13} width="10" height="5" />
-                    ))}
+        <>
+            <div className="pocketMate">
+                <Zete mood={mood} />
+            </div>
+            <svg
+                className="sheetArt"
+                viewBox="0 0 490 398"
+                role="img"
+                aria-label={
+                    'Zete com o cartão de treino. ' +
+                    answers.filter(Boolean).length +
+                    ' de quatro questões respondidas.'
+                }
+            >
+                <g transform="translate(116 6) scale(1.12)">
+                    <StudyMate mood={mood} />
                 </g>
-                <text x="39" y="34" fontSize="19" fontWeight="800" fill="#171b31">
-                    Cartão-resposta
-                </text>
-                {Array.from({ length: 24 }, (_, i) => (
-                    <rect key={i} x={226 + i * 3} y="17" width={i % 3 === 0 ? 2.3 : 1} height="18" fill="#171b31" />
-                ))}
-                <path d="M38 45H300" stroke="#171b31" strokeWidth="2" />
-                {letters.map((l, j) => (
-                    <text
-                        key={l}
-                        x={106 + j * 44}
-                        y="67"
-                        textAnchor="middle"
-                        fill="#171b31"
-                        fontSize="15"
-                        fontWeight="800"
-                    >
-                        {l}
-                    </text>
-                ))}
-                {samples.map((q, i) => (
-                    <g key={q.id} transform={'translate(0 ' + (90 + i * 36) + ')'}>
-                        {i === index && (
-                            <rect x="32" y="-17" width="272" height="34" rx="8" fill="var(--color)" opacity=".19" />
-                        )}
-                        <text x="59" y="6" textAnchor="middle" fill="#171b31" fontSize="16" fontWeight="750">
-                            {q.n}
-                        </text>
-                        {letters.map((l, j) => (
-                            <g key={l} transform={'translate(' + (106 + j * 44) + ' 0)'}>
-                                <circle
-                                    r="10.5"
-                                    stroke="#343950"
-                                    strokeWidth="1.6"
-                                    fill={l === (i === index ? picked : answers[i]) ? '#171b31' : 'none'}
-                                />
-                                {answers[i] && l === q.answer && (
-                                    <path
-                                        d="M-8 -2l6 7 15-17"
-                                        fill="none"
-                                        stroke="#00b777"
-                                        strokeWidth="4.5"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    />
-                                )}
-                                {answers[i] === l && l !== q.answer && (
-                                    <path
-                                        d="M-8 -8L8 8M8 -8L-8 8"
-                                        stroke="#ff5249"
-                                        strokeWidth="4.5"
-                                        strokeLinecap="round"
-                                    />
-                                )}
-                            </g>
+                <g transform="translate(62 182) scale(.83) rotate(-6 165 120)">
+                    <rect x="18" y="21" width="325" height="233" rx="12" fill="#101329" opacity=".32" />
+                    <rect
+                        x="10"
+                        y="14"
+                        width="325"
+                        height="233"
+                        rx="12"
+                        fill="#bbc3dc"
+                        stroke="#15172a"
+                        strokeWidth="2.5"
+                    />
+                    <rect
+                        x="6"
+                        y="7"
+                        width="325"
+                        height="234"
+                        rx="12"
+                        fill="#e8ecf9"
+                        stroke="#15172a"
+                        strokeWidth="2.5"
+                    />
+                    <rect width="325" height="234" rx="12" fill="#fffef7" stroke="#15172a" strokeWidth="2.5" />
+                    <g fill="#171b31">
+                        {Array.from({ length: 16 }, (_, i) => (
+                            <rect key={i} x="12" y={15 + i * 13} width="10" height="5" />
                         ))}
                     </g>
-                ))}
-            </g>
-            <g transform="translate(459 20) rotate(14)">
-                <path d="M-9 9h28v218L5 275-9 227Z" fill="#111426" opacity=".25" transform="translate(6 3)" />
-                <path d="M-11 53H13V224L1 265-11 224Z" fill="#eef1f6" stroke="#10142b" strokeWidth="2.5" />
-                <path d="M-7 56H8V222L1 245-7 222Z" fill="#b7bed0" />
-                <path d="M-2 56H5V233H-2Z" fill="#141727" />
-                <path d="M-10 215H12L9 239H-7Z" fill="#242639" />
-                <path d="M-2 257h6l-3 14Z" fill="#0f1020" />
-                <rect x="-14" y="4" width="29" height="85" rx="6" fill="#13152a" />
-                <path d="M-8 11V80" stroke="#575c71" strokeWidth="4" strokeLinecap="round" />
-                <path d="M9 13Q25 10 23 28L20 104" fill="none" stroke="#141627" strokeWidth="6" strokeLinecap="round" />
-                <path d="M-12 79H14" stroke="#f6f5eb" strokeWidth="3" />
-            </g>
-        </svg>
+                    <text x="39" y="34" fontSize="19" fontWeight="800" fill="#171b31">
+                        Cartão-resposta
+                    </text>
+                    {Array.from({ length: 24 }, (_, i) => (
+                        <rect key={i} x={226 + i * 3} y="17" width={i % 3 === 0 ? 2.3 : 1} height="18" fill="#171b31" />
+                    ))}
+                    <path d="M38 45H300" stroke="#171b31" strokeWidth="2" />
+                    {letters.map((l, j) => (
+                        <text
+                            key={l}
+                            x={106 + j * 44}
+                            y="67"
+                            textAnchor="middle"
+                            fill="#171b31"
+                            fontSize="15"
+                            fontWeight="800"
+                        >
+                            {l}
+                        </text>
+                    ))}
+                    {samples.map((q, i) => (
+                        <g key={q.id} transform={'translate(0 ' + (90 + i * 36) + ')'}>
+                            {i === index && (
+                                <rect x="32" y="-17" width="272" height="34" rx="8" fill="var(--color)" opacity=".19" />
+                            )}
+                            <text x="59" y="6" textAnchor="middle" fill="#171b31" fontSize="16" fontWeight="750">
+                                {q.n}
+                            </text>
+                            {letters.map((l, j) => (
+                                <g key={l} transform={'translate(' + (106 + j * 44) + ' 0)'}>
+                                    <circle
+                                        r="10.5"
+                                        stroke="#343950"
+                                        strokeWidth="1.6"
+                                        fill={l === (i === index ? picked : answers[i]) ? '#171b31' : 'none'}
+                                    />
+                                    {answers[i] && l === q.answer && (
+                                        <path
+                                            d="M-8 -2l6 7 15-17"
+                                            fill="none"
+                                            stroke="#00b777"
+                                            strokeWidth="4.5"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        />
+                                    )}
+                                    {answers[i] === l && l !== q.answer && (
+                                        <path
+                                            d="M-8 -8L8 8M8 -8L-8 8"
+                                            stroke="#ff5249"
+                                            strokeWidth="4.5"
+                                            strokeLinecap="round"
+                                        />
+                                    )}
+                                </g>
+                            ))}
+                        </g>
+                    ))}
+                </g>
+                <Paw x={125} y={177} angle={-10} />
+                <Paw x={319} y={158} angle={-3} />
+                <g transform="translate(427 124) rotate(12) scale(.92)">
+                    <path d="M-9 9h28v218L5 275-9 227Z" fill="#111426" opacity=".25" transform="translate(6 3)" />
+                    <path d="M-11 53H13V224L1 265-11 224Z" fill="#eef1f6" stroke="#10142b" strokeWidth="2.5" />
+                    <path d="M-7 56H8V222L1 245-7 222Z" fill="#b7bed0" />
+                    <path d="M-2 56H5V233H-2Z" fill="#141727" />
+                    <path d="M-10 215H12L9 239H-7Z" fill="#242639" />
+                    <path d="M-2 257h6l-3 14Z" fill="#0f1020" />
+                    <rect x="-14" y="4" width="29" height="85" rx="6" fill="#13152a" />
+                    <path d="M-8 11V80" stroke="#575c71" strokeWidth="4" strokeLinecap="round" />
+                    <path
+                        d="M9 13Q25 10 23 28L20 104"
+                        fill="none"
+                        stroke="#141627"
+                        strokeWidth="6"
+                        strokeLinecap="round"
+                    />
+                    <path d="M-12 79H14" stroke="#f6f5eb" strokeWidth="3" />
+                </g>
+            </svg>
+        </>
     );
 }
 export default function Landing({

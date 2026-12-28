@@ -1,4 +1,4 @@
-# Gabarita
+# zete
 
 Preparação para o Enem 2027 e a UFPE no Recife. Treine com 247 questões de Matemática e Natureza ou responda aos 24 cadernos azuis do Inep, de 2009 e de 2015 a 2025. O Claude é opcional.
 
@@ -57,4 +57,4 @@ Com Python 3, curl e poppler-utils, execute `python3 tests/audit.py` para baixar
 4. No proxy HTTPS, preserve Host, desative o buffering de /claude e permita tempo para streaming. Configure somente IPs confiáveis em bootstrap/app.go conforme a [documentação](https://laravel.com/go/docs/deployment).
 5. Mantenha o projeto privado e revise as licenças de dados e imagens antes de distribuir.
 
-Para enviar esta cópia usando uma conta autorizada, rode `gh repo create araujodgdev/gabarita --private --source=. --remote=origin --push`. Se o repositório privado já existir vazio, use `git remote add origin https://github.com/araujodgdev/gabarita.git` e `git push -u origin main`.
+Para enviar esta cópia usando uma conta autorizada, rode `gh repo create araujodgdev/zete --private --source=. --remote=origin --push`. Se o repositório privado já existir vazio, use `git remote add origin https://github.com/araujodgdev/zete.git` e `git push -u origin main`.

@@ -1,4 +1,5 @@
 {
+    "name": "zete",
     "private": true,
     "type": "module",
     "scripts": {

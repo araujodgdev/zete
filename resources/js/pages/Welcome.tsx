@@ -1,3 +1,4 @@
+import { Zete } from '../Zete';
 import { useEffect, useState } from 'react';
 import { session, post, questions, day, type Entry, type Store, type Q } from '../study';
 import Landing from '../Landing';
@@ -53,6 +54,7 @@ function Access({ mode, set }: { mode: string; set: (v: string) => void }) {
                 }
             }}
         >
+            <Zete mood={mode === 'forgot' ? 'curious' : 'focus'} />
             <h2>{mode === 'forgot' ? 'Recuperar senha' : mode === 'reset' ? 'Nova senha' : titles[mode]}</h2>
             <label>
                 E-mail
@@ -240,7 +242,7 @@ export default function Welcome({
                         <Wordmark />
                     </button>
                     {!user && !mode && (
-                        <nav className="publicLinks" aria-label="Conheça o Gabarita">
+                        <nav className="publicLinks" aria-label="Conheça o zete">
                             <a href="#assuntos">Assuntos</a>
                             <a href="#provas">Provas</a>
                             <a href="#plano">Plano de estudos</a>
