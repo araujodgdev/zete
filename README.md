@@ -2,6 +2,10 @@
 
 Preparação para o Enem 2027 e a UFPE no Recife. Treine com 247 questões de Matemática e Natureza ou responda aos 24 cadernos azuis do Inep, de 2009 e de 2015 a 2025. O Claude é opcional.
 
+A branch `main` contém o projeto em Laravel Go e PostgreSQL. A [branch sites](https://github.com/araujodgdev/zete/tree/sites) reúne a adaptação em Worker e D1 usada no [site publicado](https://gabarita-enem-2027.duskycinch128.chatgpt.site).
+
+Consulte as [fontes e licenças dos dados](licenses/README.md) antes de redistribuir o material.
+
 ## Instalar e rodar
 
 Use Go 1.27, Node.js 24.11 ou superior da série 24, npm e PostgreSQL. Execute na raiz com o PostgreSQL ativo. Ajuste DATABASE_URL no .env antes das migrações caso use outro usuário ou precise de senha. Exemplo de formato: postgres://usuario:senha@127.0.0.1/gabarita.
@@ -55,6 +59,3 @@ Com Python 3, curl e poppler-utils, execute `python3 tests/audit.py` para baixar
 2. Rode `npm ci && npm run build && go build -o app .` para o sistema de destino. Envie o binário, public/, data/ e storage/. Não exponha a raiz do projeto.
 3. Faça backup e rode `./app migrate --force`. Inicie `./app` e `./app queue:work` como serviços na raiz, com reinício automático. Confira /up. A porta padrão é 8000.
 4. No proxy HTTPS, preserve Host, desative o buffering de /claude e permita tempo para streaming. Configure somente IPs confiáveis em bootstrap/app.go conforme a [documentação](https://laravel.com/go/docs/deployment).
-5. Mantenha o projeto privado e revise as licenças de dados e imagens antes de distribuir.
-
-Para enviar esta cópia usando uma conta autorizada, rode `gh repo create araujodgdev/zete --private --source=. --remote=origin --push`. Se o repositório privado já existir vazio, use `git remote add origin https://github.com/araujodgdev/zete.git` e `git push -u origin main`.
