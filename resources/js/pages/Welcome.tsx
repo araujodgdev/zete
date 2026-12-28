@@ -5,7 +5,7 @@ import Lesson from '../Lesson';
 import Dashboard from '../Dashboard';
 import Exams from '../Exams';
 import Essay from '../Essay';
-import { notebooks, Wordmark, SubjectPicker } from '../Brand';
+import { ThemeIcon, notebooks, Wordmark, SubjectPicker } from '../Brand';
 const menu = ['Hoje', 'Treino', 'Provas', 'Redação', 'Progresso', 'Plano'];
 function Access({ mode, set }: { mode: string; set: (v: string) => void }) {
     const [error, fail] = useState(''),
@@ -233,12 +233,16 @@ export default function Welcome({
                             </div>
                         )}
                         <button
+                            className="themeToggle"
+                            type="button"
+                            aria-label={dark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+                            title={dark ? 'Ativar modo claro' : 'Ativar modo escuro'}
                             onClick={() => {
                                 localStorage.dark = !dark;
                                 toggle(!dark);
                             }}
                         >
-                            {dark ? 'Claro' : 'Escuro'}
+                            <ThemeIcon dark={dark} />
                         </button>
                         {user ? (
                             <button

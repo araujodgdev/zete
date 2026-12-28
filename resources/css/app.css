@@ -820,12 +820,17 @@ progress::-webkit-progress-value {
     overflow: visible;
 }
 .brand {
-    width: 150px;
+    width: 166px;
+    color: var(--ink);
+    --logo-mark: var(--color);
+    --logo-cut: var(--sheet);
     flex-shrink: 0;
 }
 .cover h1 {
     width: 100%;
     max-width: 390px;
+    --logo-mark: var(--on);
+    --logo-cut: var(--color);
 }
 .subjects {
     display: flex;
@@ -902,7 +907,7 @@ progress::-webkit-progress-value {
 }
 @media (max-width: 620px) {
     header .brand {
-        width: clamp(94px, 29vw, 136px);
+        width: clamp(100px, 34vw, 155px);
     }
     header .tools:not(:has(.swatches)) {
         width: auto;
@@ -928,4 +933,36 @@ progress::-webkit-progress-value {
         font-size: clamp(11px, 3.25vw, 14px);
         padding: 7px 1px;
     }
+}
+
+:is(.Amarelo, .Rosa) .brand {
+    --logo-cut: #17162b;
+}
+.themeToggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--ink);
+    flex-shrink: 0;
+}
+.themeToggle:hover {
+    background: var(--tint);
+    color: var(--accent);
+}
+@media (max-width: 365px) {
+    header .tools:not(:has(.swatches)) {
+        gap: 5px;
+    }
+    .tools:not(:has(.swatches)) .primary {
+        padding-inline: 8px;
+    }
+    header .brand {
+        width: 31vw;
+    }
+}
+.darkmode .brand {
+    --logo-mark: color-mix(in srgb, var(--color) 70%, white);
 }
