@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { session, post, questions, day, type Entry, type Store, type Q } from '../study';
+import Landing from '../Landing';
 import Question from '../Question';
 import Lesson from '../Lesson';
 import Dashboard from '../Dashboard';
 import Exams from '../Exams';
 import Essay from '../Essay';
-import { ThemeIcon, notebooks, Wordmark, SubjectPicker } from '../Brand';
+import { ThemeIcon, notebooks, Wordmark } from '../Brand';
 const menu = ['Hoje', 'Treino', 'Provas', 'Redação', 'Progresso', 'Plano'];
 function Access({ mode, set }: { mode: string; set: (v: string) => void }) {
     const [error, fail] = useState(''),
@@ -148,13 +149,16 @@ export default function Welcome({
             wrong: (old?.wrong || 0) + Number(choice !== question.answer),
         });
     }
-    const current = notebooks.find((n) => n.color === color) || notebooks[0];
-    const demo = questions.find((item) => item.id === current.id)!;
+
     useEffect(() => {
         const retry = setInterval(sync, 9000);
         window.addEventListener('online', sync);
         sync();
         if (user) {
+            if (sessionStorage.targetCourse) {
+                if (data.course == null) save('course', Number(sessionStorage.targetCourse));
+                sessionStorage.removeItem('targetCourse');
+            }
             const answered = notebooks
                 .map((n) => questions.find((item) => item.id === n.id)!)
                 .filter((item) => sessionStorage['demo:' + item.id]);
@@ -197,22 +201,20 @@ export default function Welcome({
         (i) => data[i.id] && data[i.id].choice !== i.answer && Date.now() - data[i.id].at >= 3 * day,
     );
     const next = available.find((i) => !data[i.id]) || available[(available.indexOf(q!) + 1) % available.length];
-    const demoAnswer = sessionStorage['demo:' + demo.id] || '';
+
     return (
-        <div className={'shell ' + color + (dark ? ' darkmode' : '')}>
+        <div className={'shell ' + (!user && !mode ? 'showLanding ' : '') + color + (dark ? ' darkmode' : '')}>
             <header>
                 <div className="wrap row">
                     <button className="brand" onClick={() => navigate('Hoje')}>
                         <Wordmark />
                     </button>
                     {!user && !mode && (
-                        <SubjectPicker
-                            color={color}
-                            choose={(c) => {
-                                localStorage.color = c;
-                                paint(c);
-                            }}
-                        />
+                        <nav className="publicLinks" aria-label="Conheça o Gabarita">
+                            <a href="#assuntos">Assuntos</a>
+                            <a href="#provas">Provas</a>
+                            <a href="#ufpe">Plano UFPE</a>
+                        </nav>
                     )}
                     <div className="row tools">
                         {user && (
@@ -292,56 +294,17 @@ export default function Welcome({
                     mode ? (
                         <Access key={mode} mode={mode} set={set} />
                     ) : (
-                        <div className="landing">
-                            <div className="cover">
-                                <div className="row justify-between">
-                                    <b>Enem 2027</b>
-                                    <span>Caderno {color.toLowerCase()}</span>
-                                </div>
-                                <h1>
-                                    <Wordmark />
-                                </h1>
-                                <div className="dots" aria-hidden>
-                                    {Array.from({ length: 180 }, (_, i) => (
-                                        <i
-                                            key={i}
-                                            className={
-                                                Math.abs(Math.floor(i / 18) - (8 - Math.abs((i % 18) - 7))) < 1.6 &&
-                                                i % 18 > 1 &&
-                                                i % 18 < 16
-                                                    ? 'ink'
-                                                    : ''
-                                            }
-                                        />
-                                    ))}
-                                </div>
-                                <p>247 questões de treino. 24 cadernos do Inep.</p>
-                                <button
-                                    className="primary"
-                                    onClick={() => {
-                                        set('signup');
-                                        scrollTo(0, 0);
-                                    }}
-                                >
-                                    Criar conta
-                                </button>
-                            </div>
-                            <Question
-                                enabled={false}
-                                key={demo.id}
-                                q={demo}
-                                initial={demoAnswer}
-                                submit={(a) => {
-                                    sessionStorage['demo:' + demo.id] = a;
-                                    sessionStorage.lastDemo = demo.id;
-                                }}
-                                join={() => {
-                                    sessionStorage.lastDemo = demo.id;
-                                    set('signup');
-                                    scrollTo(0, 0);
-                                }}
-                            />
-                        </div>
+                        <Landing
+                            color={color}
+                            choose={(c) => {
+                                localStorage.color = c;
+                                paint(c);
+                            }}
+                            join={() => {
+                                set('signup');
+                                scrollTo(0, 0);
+                            }}
+                        />
                     )
                 ) : page === 'Treino' ? (
                     q ? (

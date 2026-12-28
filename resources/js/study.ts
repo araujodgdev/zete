@@ -40,3 +40,7 @@ export async function post(url: string, data: unknown) {
 export type Entry = { name: string; content: string; revision: number };
 export type Store = Record<string, any>;
 export type Save = (key: string, value: any) => void;
+export const courses = [
+    { name: 'Medicina', weights: [2, 1, 3, 2, 2], min: [600, 600, 600, 600, 600], cut: 809.13 },
+    { name: 'Engenharia da Computação', weights: [1, 1, 2, 4, 2], min: [400, 400, 500, 550, 500], cut: 814.11 },
+];

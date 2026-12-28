@@ -1,11 +1,7 @@
-import { questions, areas, day, today, fmt, type Q, type Store, type Save } from './study';
+import { courses, questions, areas, day, today, fmt, type Q, type Store, type Save } from './study';
 import { score } from './score';
 import { cards, book, result, items } from './Exams';
 import { essays } from './Essay';
-const courses = [
-    { name: 'Medicina', weights: [2, 1, 3, 2, 2], min: [600, 600, 600, 600, 600], cut: 809.13 },
-    { name: 'Engenharia da Computação', weights: [1, 1, 2, 4, 2], min: [400, 400, 500, 550, 500], cut: 814.11 },
-];
 const keys = Object.keys(areas);
 export default function Dashboard({
     data,

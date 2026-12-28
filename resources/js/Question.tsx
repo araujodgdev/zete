@@ -62,6 +62,7 @@ function Content({ b, label }: { b: Block; label: string }) {
     return <p className={b.type}>{rich(b.text)}</p>;
 }
 export default function Question({
+    onPick,
     previous,
     memoText = '',
     q,
@@ -72,6 +73,7 @@ export default function Question({
     enabled,
     join,
 }: {
+    onPick?: (a: string) => void;
     previous?: string;
     memoText?: string;
     q: Q;
@@ -103,15 +105,7 @@ export default function Question({
                     <Content key={i} b={b} label={'Figura ' + (i + 1)} />
                 ))}
             </div>
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    if (picked && !done) {
-                        finish(true);
-                        submit(picked);
-                    }
-                }}
-            >
+            <div className="answerChoices">
                 <fieldset disabled={done}>
                     <legend className="sr-only">Escolha uma alternativa</legend>
                     {q.options.map((b, i) => {
@@ -126,10 +120,13 @@ export default function Question({
                                 <input
                                     type="radio"
                                     name="choice"
-                                    aria-label={l}
+                                    aria-label={l + ' · ' + ('text' in b ? b.text : 'Alternativa em imagem')}
                                     value={l}
                                     checked={picked === l}
-                                    onChange={() => pick(l)}
+                                    onChange={() => {
+                                        pick(l);
+                                        onPick?.(l);
+                                    }}
                                 />
                                 <span>{l}</span>
                                 <div>
@@ -141,11 +138,19 @@ export default function Question({
                     })}
                 </fieldset>
                 {!done && (
-                    <button className="primary" disabled={!picked}>
+                    <button
+                        type="button"
+                        className="primary"
+                        disabled={!picked}
+                        onClick={() => {
+                            finish(true);
+                            submit(picked);
+                        }}
+                    >
                         Conferir resposta
                     </button>
                 )}
-            </form>
+            </div>
             {previous && !done && (
                 <button
                     className="line"
