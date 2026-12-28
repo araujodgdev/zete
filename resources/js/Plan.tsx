@@ -1,6 +1,7 @@
+import PlanChat from './PlanChat';
 import { useState } from 'react';
-import { Bot, CalendarDays, ArrowLeft, ArrowRight, Check, Send, SlidersHorizontal } from 'lucide-react';
-import { questions, post, today, day, type Q, type Store, type Save } from './study';
+import { ArrowLeft, ArrowRight, Check, SlidersHorizontal } from 'lucide-react';
+import { questions, today, day, type Q, type Store, type Save } from './study';
 import {
     defaults,
     agenda,
@@ -9,7 +10,6 @@ import {
     subjects,
     levels,
     valid,
-    readPlan,
     displayDate,
     monday,
     type Plan,
@@ -66,12 +66,8 @@ export default function Planner({ data, save, enabled, start, navigate }: Props)
     const current: Plan | undefined = data.plan;
     const draft = data.planDraft;
     const [p, set] = useState<Plan>(draft?.plan || current || defaults(data));
-    const [step, go] = useState<number>(draft?.step ?? (current ? -1 : 0));
-    const [busy, wait] = useState(false),
-        [error, fail] = useState(''),
-        [message, type] = useState(''),
-        [reason, explain] = useState(draft?.reason || ''),
-        [offset, flip] = useState(0);
+    const [step, go] = useState<number>(draft?.step ?? (current ? -1 : 5));
+    const [offset, flip] = useState(0);
     const subjectsUsed = Array.from(
         new Set(questions.filter((q) => p.focus.includes(q.subject)).map((q) => q.name)),
     ).sort();
@@ -82,8 +78,6 @@ export default function Planner({ data, save, enabled, start, navigate }: Props)
         if (stage !== step) window.scrollTo(0, 0);
         set(plan);
         go(stage);
-        explain(why);
-        fail('');
         save('planDraft', { plan, step: stage, reason: why });
     }
     function change(update: Partial<Plan>) {
@@ -92,94 +86,19 @@ export default function Planner({ data, save, enabled, start, navigate }: Props)
     function back() {
         save('planDraft', null);
         set(current || defaults(data));
-        go(current ? -1 : 0);
-        fail('');
-        type('');
-        explain('');
+        go(current ? -1 : 5);
         flip(0);
+        scrollTo(0, 0);
     }
-    async function ask() {
-        if (!enabled || busy) return;
-        wait(true);
-        fail('');
-        try {
-            const errors = questions.filter((q) => data[q.id]?.wrong).map((q) => q.name);
-            const context = {
-                hoje: today(),
-                plan: p,
-                progresso: agenda(p, data).map(({ name, target, done }) => ({ name, target, done })),
-                erros: errors.slice(-20),
-                assuntos: [...new Set(questions.map((q) => q.name))],
-            };
-            const response = await post('claude', {
-                kind: 'plan',
-                id: JSON.stringify(context),
-                question:
-                    message.trim() ||
-                    'Personalize minha proposta com base nas respostas da entrevista e nos erros recentes.',
-            });
-            const text = await response.text();
-            if (text.includes('[Resposta interrompida')) throw Error('Resposta interrompida. Tente novamente.');
-            const { plan, reason: why } = readPlan(text);
-            window.scrollTo(0, 0);
-            edit(plan, 4, why);
-            type('');
-        } catch (e) {
-            fail(
-                e instanceof SyntaxError ? 'Não consegui interpretar a proposta. Tente de novo.' : (e as Error).message,
-            );
-        } finally {
-            wait(false);
-        }
-    }
-    function apply() {
-        if (!valid(p) || !tasks.length) return;
-        save('plan', { ...p, startWeek: monday });
+    function apply(plan: Plan = p) {
+        if (!valid(plan) || !agenda(plan, data).length) return;
+        set(plan);
+        save('plan', { ...plan, startWeek: monday });
         save('planDraft', null);
         go(-1);
         flip(0);
-        type('');
         scrollTo(0, 0);
     }
-    const conversation = (
-        <section className="coach">
-            <h3>
-                <Bot /> Assistente de estudos
-            </h3>
-            {enabled ? (
-                <>
-                    <label>
-                        {step === 0 ? 'Como é sua rotina e o que quer aprender?' : 'O que quer mudar?'}
-                        <textarea
-                            maxLength={1400}
-                            placeholder="Quero priorizar física, estudar 40 minutos de segunda a quarta e revisar em dois dias."
-                            value={message}
-                            onChange={(e) => type(e.target.value)}
-                        />
-                    </label>
-                    <small>
-                        O Claude recebe seu pedido, metas e assuntos em que errou. Você decide se aplica a proposta.
-                    </small>
-                    <button className="primary" disabled={busy} onClick={ask}>
-                        <Send size={17} />
-                        {busy
-                            ? 'Preparando proposta…'
-                            : message
-                              ? step === 0
-                                  ? 'Montar proposta'
-                                  : 'Pedir ajuste'
-                              : 'Personalizar com IA'}
-                    </button>
-                </>
-            ) : (
-                <p>
-                    A conversa livre com IA precisa da chave da Anthropic no servidor. A entrevista guiada e os ajustes
-                    manuais estão disponíveis.
-                </p>
-            )}
-            {error && <p role="alert">{error}</p>}
-        </section>
-    );
     const blocked = [
         !p.goal.trim(),
         !p.focus.length,
@@ -237,12 +156,28 @@ export default function Planner({ data, save, enabled, start, navigate }: Props)
                             tasks={tasks}
                             run={offset ? undefined : (t) => (t.next ? start(t.next) : navigate(t.name))}
                         />
-                        <button className="secondary" disabled={busy} onClick={() => edit(p, 0)}>
+                        <button className="secondary" onClick={() => edit(p, 0)}>
                             <SlidersHorizontal size={18} /> Ajustar rotina
                         </button>
                     </section>
-                    {conversation}
+                    <section className="module">
+                        <h2>Quer mudar sua rotina?</h2>
+                        <p>Conte o que mudou e confira a nova semana antes de aplicar.</p>
+                        <button className="primary" onClick={() => edit(p, 5)}>
+                            Conversar sobre o plano
+                        </button>
+                    </section>
                 </div>
+            ) : step === 5 ? (
+                <PlanChat
+                    data={data}
+                    enabled={enabled}
+                    save={save}
+                    initial={p}
+                    manual={(plan) => edit(plan, 0)}
+                    apply={apply}
+                    cancel={back}
+                />
             ) : (
                 <section className="module interview">
                     <div className="steps">
@@ -251,12 +186,11 @@ export default function Planner({ data, save, enabled, start, navigate }: Props)
                         ))}
                     </div>
                     {answers.slice(0, step).map((answer, i) => (
-                        <button key={i} className="reply" onClick={() => edit(p, i)} disabled={busy}>
+                        <button key={i} className="reply" onClick={() => edit(p, i)}>
                             {answer}
                         </button>
                     ))}
                     <div className="prompt" aria-live="polite">
-                        <Bot />
                         <h2>{prompts[step]}</h2>
                     </div>
                     {step === 0 && (
@@ -376,37 +310,26 @@ export default function Planner({ data, save, enabled, start, navigate }: Props)
                     )}
                     {step === 4 && (
                         <>
-                            {reason && <p className="rationale">{reason}</p>}
                             <p>
                                 Até {p.date.split('-').reverse().join('/')}
                                 {p.topic ? ' · ' + p.topic : ''}. A semana se repete com novas questões e revisões
                                 conforme seus resultados.
                             </p>
                             <Schedule tasks={tasks} />
-                            {conversation}
                         </>
                     )}
                     {blocked && <p role="alert">Confira a seleção e os limites antes de continuar.</p>}
                     <div className="row">
                         <button
                             className="primary"
-                            disabled={busy || !!blocked}
+                            disabled={!!blocked}
                             onClick={() => (step === 4 ? apply() : edit(p, step + 1))}
                         >
                             {step === 4 ? 'Aplicar plano' : 'Continuar'} <ArrowRight size={18} />
                         </button>
-                        {step > 0 && (
-                            <button disabled={busy} onClick={() => edit(p, step - 1)}>
-                                Voltar
-                            </button>
-                        )}
-                        {current && (
-                            <button disabled={busy} onClick={back}>
-                                Cancelar
-                            </button>
-                        )}
+                        {step > 0 && <button onClick={() => edit(p, step - 1)}>Voltar</button>}
+                        {(current || step === 0) && <button onClick={back}>Cancelar</button>}
                     </div>
-                    {step === 0 && enabled && conversation}
                 </section>
             )}
         </div>
