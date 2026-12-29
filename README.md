@@ -2,7 +2,7 @@
 
 Preparação para o Enem 2027 e a UFPE no Recife. Treine com 247 questões de Matemática e Natureza ou responda aos 24 cadernos azuis do Inep, de 2009 e de 2015 a 2025. O Claude é opcional.
 
-A branch `main` contém o projeto em Laravel Go e PostgreSQL. A [branch sites](https://github.com/araujodgdev/zete/tree/sites) reúne a adaptação em Worker e D1 usada no [site publicado](https://gabarita-enem-2027.duskycinch128.chatgpt.site).
+O projeto web usa Laravel Go e PostgreSQL. O [app para iPhone e iPad](ios/README.md) inclui treino offline em SwiftUI e acesso à conta no [site publicado](https://gabarita-enem-2027.duskycinch128.chatgpt.site).
 
 Consulte as [fontes e licenças dos dados](licenses/README.md) antes de redistribuir o material.
 

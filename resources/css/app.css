@@ -2728,3 +2728,95 @@ progress::-webkit-progress-value {
 .workspace .correction > span[aria-hidden] {
     flex: none;
 }
+
+/* Standalone iPhone layout and touch navigation. */
+@media (max-width: 965px) {
+    .shell {
+        padding-top: env(safe-area-inset-top);
+        padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    }
+    .workspace {
+        padding-bottom: calc(112px + env(safe-area-inset-bottom));
+    }
+    .workspace .appNav {
+        left: max(10px, env(safe-area-inset-left));
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+        max-width: 540px;
+        margin-inline: auto;
+        padding: 5px;
+        border-radius: 38px;
+        border: 1px solid color-mix(in srgb, var(--sheet) 68%, var(--line));
+        box-shadow:
+            inset 0 1px 1px #ffffff73,
+            0 3px 20px #0a10241c;
+        background: var(--sheet);
+    }
+    @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+        .workspace .appNav {
+            background: color-mix(in srgb, var(--sheet) 78%, transparent);
+            -webkit-backdrop-filter: saturate(165%) blur(24px);
+            backdrop-filter: saturate(165%) blur(24px);
+        }
+    }
+    .workspace .appNav button {
+        min-width: 0;
+        font:
+            600 clamp(10px, 2.67vw, 13px)/1.25 system-ui,
+            sans-serif;
+        border-radius: 29px;
+        color: var(--ink);
+        min-height: 54px;
+        gap: 4px;
+        padding-inline: 0;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .workspace .appNav button[aria-current] {
+        background: color-mix(in srgb, var(--color) 12%, var(--sheet));
+        color: var(--accent);
+    }
+    .workspace .appNav button:focus-visible {
+        outline-offset: -3px;
+    }
+    .workspace .bar {
+        top: env(safe-area-inset-top);
+    }
+    .workspace main :is(input, select, textarea) {
+        font-size: max(16px, 1rem);
+    }
+    .workspace .primary,
+    .workspace .secondary {
+        border-radius: 32px;
+    }
+    .workspace :is(button, input, select, summary, textarea) {
+        scroll-margin-bottom: calc(114px + env(safe-area-inset-bottom));
+    }
+}
+@media (max-width: 370px) {
+    .workspace .appNav {
+        left: 4px;
+        right: 4px;
+        padding-inline: 3px;
+        grid-template-columns: 0.8fr 1fr 1fr 1.1fr 1.2fr 0.9fr;
+    }
+    .workspace .appNav button {
+        letter-spacing: -0.04em;
+    }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .workspace .appNav {
+        background: var(--sheet);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+@media (max-width: 965px) and (prefers-reduced-motion: no-preference) {
+    .workspace .appNav button {
+        transition:
+            background-color 0.18s,
+            transform 0.16s;
+    }
+    .workspace .appNav button:active {
+        transform: scale(0.94);
+    }
+}
