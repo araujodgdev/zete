@@ -67,9 +67,9 @@ extension View {
     func primaryAction() -> some View {
         #if os(iOS)
         if #available(iOS 26.0, *) {
-            self.buttonStyle(.glassProminent).controlSize(.large).tint(blue)
+            self.buttonStyle(.glass).controlSize(.large).buttonBorderShape(.capsule)
         } else {
-            self.buttonStyle(.borderedProminent).controlSize(.large).buttonBorderShape(.capsule).tint(blue)
+            self.buttonStyle(.bordered).controlSize(.large).buttonBorderShape(.capsule)
         }
         #else
         self

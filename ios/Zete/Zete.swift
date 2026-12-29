@@ -294,31 +294,50 @@ struct Study: View {
     }
     func actionLabel(_ text:String) -> some View {
         #if os(iOS)
-        Text(text).bold().frame(maxWidth:.infinity)
+        Text(text).bold().foregroundStyle(accent).frame(maxWidth:.infinity,minHeight:28)
         #else
-        Text(text).bold().foregroundColor(.white).frame(maxWidth:.infinity).padding(.vertical,16).background(blue).cornerRadius(30)
+        Text(text).bold().foregroundColor(accent)
+            .frame(maxWidth:.infinity,minHeight:54)
+            .background(
+                LinearGradient(colors:[paper.opacity(0.84),accent.opacity(0.12),accent.opacity(0.18),paper.opacity(0.7)],
+                               startPoint:.topLeading,endPoint:.bottomTrailing)
+            )
+            .cornerRadius(28)
+            .overlay {
+                RoundedRectangle(cornerRadius:28)
+                    .stroke(LinearGradient(colors:[Color.white.opacity(0.96),accent.opacity(0.26),Color.white.opacity(0.94)],
+                                           startPoint:.top,endPoint:.bottom),lineWidth:1.5)
+                    .allowsHitTesting(false)
+            }
+            .shadow(color:night.opacity(0.15),radius:9,x:0,y:3)
+            .contentShape(Rectangle())
         #endif
     }
     func exercise(_ item:Item) -> some View {
         VStack(spacing:0) {
             #if !os(iOS)
-            HStack {
-                Button("‹  Voltar") { index = -1 }.bold().foregroundColor(accent)
-                Spacer()
-                Text(item.subject).bold()
-            }.padding(18)
+            Text(item.subject).font(.headline)
+                .frame(maxWidth:.infinity,minHeight:52)
+                .overlay(alignment:.leading) {
+                    Button("‹  Voltar") { index = -1 }
+                        .bold().foregroundColor(accent).frame(minHeight:44).padding(.leading,16)
+                }
             Divider()
             #endif
             ScrollView {
-                VStack(alignment:.leading,spacing:16) {
-                    Text(item.source).font(.subheadline).foregroundColor(muted)
-                    Text(item.topic).font(.title2).bold()
-                    Text(item.text).lineSpacing(4).fixedSize(horizontal:false,vertical:true)
-                    ForEach(0..<5,id:\.self) { i in option(item,i) }
-                }.padding(18).frame(maxWidth:620)
+                VStack(alignment:.leading,spacing:18) {
+                    VStack(alignment:.leading,spacing:6) {
+                        Text(item.source).font(.subheadline).foregroundColor(muted)
+                        Text(item.topic).font(.title2).bold()
+                    }
+                    Text(item.text).lineSpacing(3).fixedSize(horizontal:false,vertical:true)
+                    VStack(spacing:10) {
+                        ForEach(0..<5,id:\.self) { i in option(item,i) }
+                    }
+                }.padding(.horizontal,18).padding(.top,20).padding(.bottom,56).frame(maxWidth:620)
             }.id(item.id)
             #if os(iOS)
-            .safeAreaInset(edge:.bottom) { controls(item) }
+            .safeAreaInset(edge:.bottom,spacing:0) { controls(item) }
             #endif
             #if !os(iOS)
             controls(item)
@@ -326,33 +345,66 @@ struct Study: View {
         }
     }
     func controls(_ item:Item) -> some View {
-            VStack(alignment:.leading,spacing:10) {
-                if checked {
-                    Text(pick == item.correct ? "Acertou!" : "Você marcou \(letters[pick]). A correta é \(letters[item.correct]).")
-                        .bold().foregroundColor(dark ? ink : pick == item.correct ? mint : redInk)
-                }
+        let correct = pick == item.correct
+        return VStack(alignment:.leading,spacing:10) {
+            if checked && letters.indices.contains(pick) {
+                Text(correct ? "Acertou!" : "Você marcou \(letters[pick]). A correta é \(letters[item.correct]).")
+                    .bold().foregroundColor(feedbackColor(correct))
+                    .padding(.vertical,6).padding(.horizontal,12).background(paper).cornerRadius(16)
+            }
+            if pick < 0 {
+                Text("Escolha uma alternativa")
+                    .font(.headline).foregroundColor(muted)
+                    .frame(maxWidth:.infinity,minHeight:52).background(tint).background(paper).cornerRadius(28)
+            } else {
                 Button {
                     if checked { advance() }
-                    else if pick >= 0 {
+                    else if letters.indices.contains(pick) {
                         answers[item.id] = pick
                         saveAnswers(answers)
                         checked = true
                     }
                 } label: { actionLabel(checked ? "Continuar" : "Conferir resposta") }
-                .primaryAction().disabled(pick < 0).opacity(pick < 0 ? 0.52 : 1)
-            }.padding(16).frame(maxWidth:620)
+                .primaryAction()
+            }
+        }.padding(.horizontal,16).padding(.vertical,12).frame(maxWidth:620)
+    }
+    func feedbackColor(_ correct:Bool) -> Color {
+        if dark {
+            return correct ? Color(red:0.39,green:0.92,blue:0.72) : Color(red:1,green:0.62,blue:0.59)
+        }
+        return correct ? mint : redInk
     }
     func option(_ item:Item,_ i:Int) -> some View {
         let right = checked && item.correct == i
         let selected = pick == i
-        let color = right ? mint : checked ? redInk : blue
+        let marked = right || selected
+        let color = checked ? feedbackColor(right) : accent
         return Button { if !checked { pick = i } } label: {
-            HStack(spacing:12) {
-                Text(letters[i]).font(.subheadline).bold().foregroundColor(.white).frame(width:32,height:32)
-                    .background(right || selected ? color : night.opacity(0.8)).cornerRadius(16)
-                Text(item.choices[i]).multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
-                Spacer(minLength:0)
-            }.padding(12).background(right || selected ? color.opacity(dark ? 0.4 : 0.14) : tint).cornerRadius(16)
+            Text(item.choices[i]).multilineTextAlignment(.leading)
+                .fixedSize(horizontal:false,vertical:true)
+                .frame(maxWidth:.infinity,minHeight:32,alignment:.leading)
+                .padding(.leading,44)
+                .overlay(alignment:.topLeading) {
+                    Text(letters[i]).font(.subheadline).bold()
+                        .foregroundColor(marked ? (dark ? night : .white) : ink)
+                        .frame(width:32,height:32)
+                        .background(marked ? color : paper).cornerRadius(16)
+                        .allowsHitTesting(false)
+                }
+                .padding(12)
+                .background(marked ? color.opacity(0.13) : tint).cornerRadius(18)
+                .overlay {
+                    RoundedRectangle(cornerRadius:18).stroke(marked ? color : Color.clear,lineWidth:2)
+                        .allowsHitTesting(false)
+                }
+                .contentShape(Rectangle())
         }.buttonStyle(.plain)
+        #if os(iOS)
+        .accessibilityLabel("\(letters[i]), \(item.choices[i])")
+        .accessibilityValue(right ? "Correta" : selected ? (checked ? "Incorreta" : "Selecionada") : "")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .allowsHitTesting(!checked)
+        #endif
     }
 }
