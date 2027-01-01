@@ -1,29 +1,24 @@
-import { useState } from 'react';
-import Markdown from 'react-markdown';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
-import 'katex/dist/katex.min.css';
+import { lazy, Suspense, useState } from 'react';
 import { post } from './study';
-export default function Lesson({
-    image,
-    kind,
-    id,
-    choice = '',
-    enabled,
-    onGrades,
-}: {
-    image?: string;
-    kind: string;
+
+const Markdown = lazy(() => import('./Markdown'));
+
+type Props = {
+    kind: 'question' | 'topic' | 'essay';
     id: string;
     choice?: string;
-    enabled: boolean;
-    onGrades?: (v: number[]) => void;
-}) {
-    const [history, setHistory] = useState<string[]>([]),
-        [question, setQuestion] = useState(''),
-        [busy, setBusy] = useState(false),
-        [error, setError] = useState('');
-    async function ask(prompt = question) {
+    image?: string;
+    onGrades?: (grades: number[]) => void;
+};
+
+export default function Lesson({ kind, id, choice = '', image, onGrades }: Props) {
+    const [history, setHistory] = useState<string[]>([]);
+    const [question, setQuestion] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const started = history.length > 0;
+
+    async function ask(prompt: string) {
         if (busy) return;
         setBusy(true);
         setError('');
@@ -58,81 +53,59 @@ export default function Lesson({
             setBusy(false);
         }
     }
+
+    const begin = {
+        question: 'Explicar minha resposta',
+        topic: 'Explicar o assunto',
+        essay: image ? 'Enviar foto para correção' : 'Corrigir com o Claude',
+    }[kind];
+
     return (
-        <section className="lesson">
-            <h3>
-                {kind === 'question'
-                    ? 'Resolva com o Claude'
-                    : kind === 'topic'
-                      ? 'Entenda o assunto'
-                      : 'Correção com o Claude'}
-            </h3>
-            {enabled && kind === 'question' && !history.length && (
-                <p>Acompanhe a resolução passo a passo a partir da sua escolha, a alternativa {choice}.</p>
-            )}
-            {history.map((msg, i) =>
+        <form
+            className="lesson"
+            onSubmit={(event) => {
+                event.preventDefault();
+                void ask(question);
+            }}
+        >
+            {history.map((text, i) =>
                 i % 2 ? (
-                    <article key={i}>
-                        <Markdown
-                            remarkPlugins={[remarkMath]}
-                            rehypePlugins={[rehypeKatex]}
-                            skipHtml
-                            disallowedElements={['img']}
-                        >
-                            {msg}
-                        </Markdown>
-                    </article>
+                    <div key={i} className="prose">
+                        <Suspense fallback={<p className="raw">{text}</p>}>
+                            <Markdown text={text} />
+                        </Suspense>
+                    </div>
                 ) : (
-                    <strong key={i}>{msg}</strong>
+                    text && (
+                        <p key={i} className="mine">
+                            {text}
+                        </p>
+                    )
                 ),
             )}
-            {!enabled ? (
-                <p>
-                    A {kind === 'essay' ? 'correção por IA' : 'explicação por IA'} precisa da chave da Anthropic no
-                    servidor. {kind === 'essay' ? 'Você pode registrar as notas abaixo.' : ''}
-                </p>
-            ) : (
-                <form
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        ask();
-                    }}
-                >
-                    {history.length > 0 && !busy && kind !== 'essay' && (
-                        <div className="choices">
-                            {['Explique de outro jeito', 'Mostre um exemplo'].map((q) => (
-                                <button type="button" key={q} onClick={() => ask(q)}>
-                                    {q}
-                                </button>
-                            ))}
-                        </div>
-                    )}
-                    {history.length > 0 && (
-                        <input
-                            required
-                            aria-label="Sua pergunta"
-                            placeholder="Continue perguntando"
-                            value={question}
-                            onChange={(e) => setQuestion(e.target.value)}
-                        />
-                    )}
-                    <button disabled={busy || !id} className="primary">
-                        {busy
-                            ? 'Escrevendo…'
-                            : history.length
-                              ? 'Perguntar'
-                              : kind === 'essay'
-                                ? image
-                                    ? 'Enviar foto e corrigir'
-                                    : 'Corrigir pela matriz do Enem'
-                                : kind === 'topic'
-                                  ? 'Estudar o assunto'
-                                  : 'Explicar minha resposta'}
-                    </button>
-                    <small>Até 20 pedidos por dia. O conteúdo é enviado à Anthropic.</small>
-                </form>
+            {started && !busy && kind !== 'essay' && (
+                <div className="chips">
+                    {['Explique de outro jeito', 'Mostre um exemplo'].map((text) => (
+                        <button type="button" key={text} onClick={() => void ask(text)}>
+                            {text}
+                        </button>
+                    ))}
+                </div>
             )}
+            {started && (
+                <input
+                    required
+                    aria-label="Sua pergunta"
+                    placeholder="Pergunte sobre a explicação"
+                    value={question}
+                    onChange={(event) => setQuestion(event.target.value)}
+                />
+            )}
+            <button disabled={busy || !id} className="secondary">
+                {busy ? 'Escrevendo…' : started ? 'Perguntar' : begin}
+            </button>
             {error && <p role="alert">{error}</p>}
-        </section>
+            {!started && <small>Até 20 pedidos por dia. O conteúdo é enviado à Anthropic.</small>}
+        </form>
     );
 }

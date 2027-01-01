@@ -1,29 +1,5 @@
 export function Wordmark() {
-    return <img className="wordmark" alt="zete" src="/zete/logo.png" width="1080" height="399" />;
-}
-export function ThemeIcon({ dark }: { dark: boolean }) {
-    return (
-        <svg
-            width="23"
-            height="23"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="1.95"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-            aria-hidden="true"
-        >
-            {dark ? (
-                <>
-                    <circle cx="12" cy="12" r="4.2" />
-                    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.45 1.45m11.1 11.1L19 19M5 19l1.45-1.45m11.1-11.1L19 5" />
-                </>
-            ) : (
-                <path d="M20.9 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11.1 11.1Z" />
-            )}
-        </svg>
-    );
+    return <img className="wordmark" alt="zete" src="/zete/logo.webp" width="420" height="153" />;
 }
 
 export const notebooks = [
@@ -58,30 +34,41 @@ export const notebooks = [
         icon: <path d="M4 21 15 10M6 18C0 5 15 7 20 3c1 9-1 20-14 15Z" />,
     },
 ];
-export function SubjectPicker({ color, choose }: { color: string; choose: (value: string) => void }) {
+
+export const colorOf = (subject: string) => notebooks.find((n) => n.subject === subject)?.color || '';
+
+export function SubjectIcon({ subject, size = 22 }: { subject: string; size?: number }) {
     return (
-        <div className="subjects" role="group" aria-label="Escolher matéria">
-            {notebooks.map((book) => (
+        <svg
+            className="subjectIcon"
+            viewBox="0 0 24 24"
+            width={size}
+            height={size}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            {notebooks.find((n) => n.subject === subject)?.icon}
+        </svg>
+    );
+}
+
+export function SubjectPicker({ value, choose }: { value: string; choose: (subject: string) => void }) {
+    return (
+        <div className="subjects" role="group" aria-label="Matéria">
+            {notebooks.map(({ subject, color }) => (
                 <button
-                    key={book.id}
-                    className={book.color}
-                    aria-pressed={book.color === color}
-                    onClick={() => choose(book.color)}
+                    key={subject}
+                    type="button"
+                    className={color}
+                    aria-pressed={value === subject}
+                    onClick={() => choose(subject)}
                 >
-                    <svg
-                        viewBox="0 0 24 24"
-                        width="23"
-                        height="23"
-                        aria-hidden
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.1"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        {book.icon}
-                    </svg>
-                    {book.subject}
+                    <SubjectIcon subject={subject} />
+                    {subject}
                 </button>
             ))}
         </div>

@@ -1,245 +1,358 @@
-import { Workbook } from './Workbook';
-import { ArrowUpRight } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { score, type Item } from './score';
-import { session, exams, areas, letters, fmt, type Store, type Save } from './study';
-export type Card = {
-    year: number;
-    day: number;
-    lang: string;
-    start: number;
-    end?: number;
-    answers: Record<number, string>;
-};
-export const book = (c: Card) => exams.filter((e) => e.year === c.year && e.day === c.day);
-export const items = (c: Card, list: Item[]) => list.filter((i) => !i.language || i.language === c.lang);
-export function result(c: Card, area: string) {
-    const list = items(c, book(c).find((e) => e.area === area)!.items);
-    return {
-        ...score(area, list, (i) => c.answers[i.number]),
-        right: list.filter((i) => i.answer && i.answer === c.answers[i.number]).length,
-        total: list.filter((i) => i.answer).length,
-    };
-}
-export const cards = (data: Store): Card[] =>
-    Object.keys(data)
-        .filter((k) => k.startsWith('exam:'))
-        .map((k) => data[k])
-        .sort((a, b) => b.start - a.start);
-export default function Exams({ data, save }: { data: Store; save: Save }) {
-    const [year, setYear] = useState(2025),
-        [day, setDay] = useState(1),
-        [lang, language] = useState('en'),
-        [ask, confirm] = useState(false),
-        [now, tick] = useState(Date.now());
-    const active = 'activeExam:' + session.account;
-    const [key, select] = useState(sessionStorage[active] || '');
-    useEffect(() => {
-        if (!key) return;
-        const position = active + key;
-        const track = () => (sessionStorage[position] = scrollY);
-        scrollTo(0, Number(sessionStorage[position] || 0));
-        window.addEventListener('scroll', track);
-        return () => window.removeEventListener('scroll', track);
-    }, [key]);
-    useEffect(() => {
-        const timer = setInterval(() => tick(Date.now()), 1000);
-        return () => clearInterval(timer);
-    }, []);
-    function show(id: string) {
-        sessionStorage[active] = id;
-        select(id);
-        confirm(false);
-        window.scrollTo(0, 0);
-    }
-    const c: Card = data[key];
-    if (!c) {
-        const papers = book({ year, day } as Card);
-        return (
-            <section className="examHub">
-                <div className="pageTitle">
-                    <h1>Provas</h1>
-                    <span>Caderno azul do Inep</span>
-                </div>
-                <div className="deskGrid">
-                    <div className="flow">
-                        <div className="feature Azul">
-                            <div className="featureText">
-                                <b>{day}º dia</b>
-                                <h2>Enem {year}</h2>
-                                <p>{papers.map((e) => areas[e.area]).join(' e ')} · 90 questões</p>
-                                <a className="primary" href={papers[0].booklet_url} rel="noreferrer" target="_blank">
-                                    Abrir PDF <ArrowUpRight size={18} />
-                                </a>
-                            </div>
-                            <Workbook />
-                        </div>
-                        <section className="module">
-                            <h2>Cartão-resposta</h2>
-                            <div className="grid grid-cols-2 gap-4">
-                                <label>
-                                    Ano
-                                    <select value={year} onChange={(e) => setYear(+e.target.value)}>
-                                        {[...new Set(exams.map((e) => e.year))].map((y) => (
-                                            <option key={y}>{y}</option>
-                                        ))}
-                                    </select>
-                                </label>
-                                <label>
-                                    Dia
-                                    <select value={day} onChange={(e) => setDay(+e.target.value)}>
-                                        <option value={1}>1º dia</option>
-                                        <option value={2}>2º dia</option>
-                                    </select>
-                                </label>
-                            </div>
-                            {papers.some((e) => e.items.some((i) => 'language' in i)) && (
-                                <label>
-                                    Língua estrangeira
-                                    <select value={lang} onChange={(e) => language(e.target.value)}>
-                                        <option value="en">Inglês</option>
-                                        <option value="es">Espanhol</option>
-                                    </select>
-                                </label>
-                            )}
+import { ArrowUpRight, ChevronLeft } from 'lucide-react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { book, cards, items, result, type Card } from './records';
+import { go } from './route';
+import { Axis, Scale } from './Scale';
+import { type Item } from './score';
+import { areas, count, exams, fmt, letters, shortDate, type Save, type Store } from './study';
 
-                            <p>Abra o caderno antes de começar. O tempo continua correndo se você sair.</p>
-                            <button
-                                className="primary"
-                                onClick={() => {
-                                    const start = Date.now();
-                                    save('exam:' + start, { year, day, lang, start, answers: {} });
-                                    show('exam:' + start);
-                                }}
-                            >
-                                Iniciar cronômetro
-                            </button>
-                        </section>
-                    </div>
-                    <aside className="module">
-                        <h2>Minhas provas</h2>
-                        {!cards(data).length && (
-                            <p>
-                                Ao iniciar o cronômetro, você poderá retomar a prova aqui e consultar a nota ao
-                                terminar.
-                            </p>
-                        )}
-                        {cards(data).map((card) => (
-                            <button className="line" key={card.start} onClick={() => show('exam:' + card.start)}>
-                                Enem {card.year} · {card.day}º dia · {card.end ? 'Ver resultado' : 'Continuar'} (
-                                {Object.keys(card.answers).length}/90)
-                            </button>
-                        ))}
-                    </aside>
-                </div>
-            </section>
-        );
-    }
-    const seconds = Math.max(0, Math.floor(((c.end || now) - c.start) / 1000));
-    const list = items(
-        c,
-        book(c).flatMap((e) => e.items as Item[]),
-    ).sort((a, b) => a.number - b.number);
-    const blank = list.filter((i) => i.answer && !c.answers[i.number]).length;
+const years = [...new Set(exams.map((e) => e.year))].sort((a, b) => b - a);
+const names = (year: number, day: number) =>
+    book({ year, day })
+        .map((e) => areas[e.area])
+        .join(' e ');
+const marked = (c: Card) => Object.keys(c.answers).length;
+
+export default function Exams({ id, data, save }: { id: string; data: Store; save: Save }) {
+    const card: Card | undefined = data['exam:' + id];
+    return card ? <AnswerSheet key={id} card={card} save={save} /> : <Catalog data={data} save={save} />;
+}
+
+function Catalog({ data, save }: { data: Store; save: Save }) {
+    const [chosen, choose] = useState<{ year: number; day: number }>();
+    const all = cards(data);
+    const open = all.filter((c) => !c.end);
+
     return (
-        <section className="paper">
-            <button onClick={() => show('')}>← Todas as provas</button>
-            <h2>
-                Enem {c.year} · {c.day}º dia
-            </h2>
-            {list.some((i) => i.language) && <small>{c.lang === 'en' ? 'Inglês' : 'Espanhol'}</small>}
-            <div className="bar row justify-between">
-                <a target="_blank" rel="noreferrer" href={book(c)[0].booklet_url}>
-                    Ver PDF <ArrowUpRight aria-hidden size={16} style={{ display: 'inline' }} />
-                </a>
-                <b>
-                    {String(Math.floor(seconds / 3600)).padStart(2, '0') +
-                        new Date(seconds * 1000).toISOString().slice(13, 19)}
-                </b>
-                <span>{blank} em branco</span>
-                <progress
-                    max={list.filter((i) => i.answer).length}
-                    value={list.filter((i) => i.answer).length - blank}
-                    aria-label="Respostas marcadas"
-                />
-            </div>
-            {c.end ? (
-                book(c).map((e) => {
-                    const r = result(c, e.area);
-                    return (
-                        <div key={e.id}>
-                            <h3>{areas[e.area]}</h3>
-                            <p>
-                                {fmt(r.value)} ± {fmt(r.error)} pontos · {r.right}/{r.total} acertos
-                            </p>
-                        </div>
-                    );
-                })
-            ) : (
-                <p>Toque outra vez para apagar. O tempo continua ao sair.</p>
-            )}
-            <small>* Questões sem parâmetro e anuladas ficam fora da nota.</small>
-            {list.map((i) => (
-                <div key={i.number} className="answerRow">
-                    <b>{i.number}</b>
-                    {!i.answer ? (
-                        'Anulada'
-                    ) : (
-                        <>
-                            {letters.map((l) => (
-                                <button
-                                    key={l}
-                                    disabled={!!c.end}
-                                    aria-label={
-                                        'Questão ' + i.number + ', ' + l + (c.end && l === i.answer ? ' · Correta' : '')
-                                    }
-                                    aria-pressed={c.answers[i.number] === l}
-                                    className={
-                                        c.end
-                                            ? l === i.answer
-                                                ? 'marked'
-                                                : c.answers[i.number] === l
-                                                  ? 'missed'
-                                                  : ''
-                                            : ''
-                                    }
-                                    onClick={() => {
-                                        const answers = { ...c.answers };
-                                        if (answers[i.number] === l) delete answers[i.number];
-                                        else answers[i.number] = l;
-                                        save(key, { ...c, answers });
-                                    }}
-                                >
-                                    {l}
-                                </button>
-                            ))}
-                            {i.a == null && <small>*</small>}
-                        </>
-                    )}
+        <>
+            <h1>Provas</h1>
+            {open.map((c) => (
+                <div className="running" key={c.start}>
+                    <p>
+                        <b>
+                            Enem {c.year}, {c.day}º dia
+                        </b>{' '}
+                        em andamento, {marked(c)} de 90 marcadas
+                    </p>
+                    <a className="primary" href={'#provas/' + c.start}>
+                        Continuar
+                    </a>
                 </div>
             ))}
-            {!c.end &&
-                (ask ? (
-                    <>
-                        <p>{blank} em branco contarão como erradas. Encerrar?</p>
-                        <div className="row">
-                            <button
-                                className="primary"
-                                onClick={() => {
-                                    save(key, { ...c, end: Date.now() });
-                                    window.scrollTo(0, 0);
-                                }}
-                            >
-                                Confirmar entrega
-                            </button>
-                            <button onClick={() => confirm(false)}>Revisar</button>
-                        </div>
-                    </>
-                ) : (
-                    <button className="primary" onClick={() => confirm(true)}>
-                        Entregar prova
+            <table className="catalog">
+                <thead>
+                    <tr>
+                        <th scope="col">Enem</th>
+                        <th scope="col">1º dia</th>
+                        <th scope="col">2º dia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {years.map((year) => (
+                        <tr key={year}>
+                            <th scope="row">{year}</th>
+                            {[1, 2].map((day) => {
+                                const last = all.find((c) => c.year === year && c.day === day && c.end);
+                                return (
+                                    <td key={day}>
+                                        <button type="button" onClick={() => choose({ year, day })}>
+                                            <span>{names(year, day)}</span>
+                                            {last && (
+                                                <b>
+                                                    {book(last)
+                                                        .map((e) => Math.round(result(last, e.area).value))
+                                                        .join(' e ')}
+                                                </b>
+                                            )}
+                                        </button>
+                                    </td>
+                                );
+                            })}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            {chosen && <Start {...chosen} past={all} save={save} close={() => choose(undefined)} />}
+        </>
+    );
+}
+
+function Start({
+    year,
+    day,
+    past,
+    save,
+    close,
+}: {
+    year: number;
+    day: number;
+    past: Card[];
+    save: Save;
+    close: () => void;
+}) {
+    const dialog = useRef<HTMLDialogElement>(null);
+    const [lang, setLang] = useState('en');
+    const papers = book({ year, day });
+    const attempts = past.filter((c) => c.year === year && c.day === day);
+    useEffect(() => dialog.current?.showModal(), []);
+
+    return (
+        <dialog ref={dialog} aria-labelledby="start-title" onClose={close} {...{ closedby: 'any' }}>
+            <h2 id="start-title">
+                Enem {year}, {day}º dia
+            </h2>
+            <p>{names(year, day)}, 90 questões do caderno azul.</p>
+            {papers.some((e) => e.items.some((i) => 'language' in i)) && (
+                <fieldset className="segmented">
+                    <legend>Língua estrangeira</legend>
+                    {[
+                        ['en', 'Inglês'],
+                        ['es', 'Espanhol'],
+                    ].map(([value, label]) => (
+                        <label key={value}>
+                            <input
+                                type="radio"
+                                name="lang"
+                                className="sr-only"
+                                checked={lang === value}
+                                onChange={() => setLang(value)}
+                            />
+                            {label}
+                        </label>
+                    ))}
+                </fieldset>
+            )}
+            <a className="secondary" href={papers[0].booklet_url} target="_blank" rel="noreferrer">
+                Abrir caderno em PDF <ArrowUpRight size={18} aria-hidden />
+            </a>
+            <button
+                type="button"
+                className="primary"
+                onClick={() => {
+                    const start = Date.now();
+                    save('exam:' + start, { year, day, lang, start, answers: {} });
+                    go('provas/' + start);
+                }}
+            >
+                Iniciar cronômetro
+            </button>
+            <small>O tempo continua correndo se você sair da página.</small>
+            {attempts.length > 0 && (
+                <ul className="rows">
+                    {attempts.map((c) => (
+                        <li key={c.start}>
+                            <a href={'#provas/' + c.start}>
+                                <b>{shortDate(c.start)}</b>
+                                <span>{c.end ? 'Ver correção' : 'Continuar'}</span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <form method="dialog">
+                <button className="link">Fechar</button>
+            </form>
+        </dialog>
+    );
+}
+
+function Clock({ card }: { card: Card }) {
+    const [now, tick] = useState(Date.now);
+    useEffect(() => {
+        if (card.end) return;
+        const timer = setInterval(() => tick(Date.now()), 1000);
+        return () => clearInterval(timer);
+    }, [card.end]);
+    const seconds = Math.max(0, Math.floor(((card.end || now) - card.start) / 1000));
+    return (
+        <time>
+            {Math.floor(seconds / 3600)}
+            {new Date(seconds * 1000).toISOString().slice(13, 19)}
+        </time>
+    );
+}
+
+const Row = memo(function Row({
+    item,
+    picked,
+    closed,
+    mark,
+}: {
+    item: Item;
+    picked?: string;
+    closed: boolean;
+    mark: (n: number, letter: string) => void;
+}) {
+    return (
+        <li id={'q' + item.number} className={!item.answer ? 'void' : picked ? 'filled' : 'blank'}>
+            <b>{item.number}</b>
+            {item.answer
+                ? letters.map((l) => {
+                      const state = closed
+                          ? l === item.answer
+                              ? picked === l
+                                  ? 'right'
+                                  : 'answer'
+                              : picked === l
+                                ? 'wrong'
+                                : ''
+                          : '';
+                      return (
+                          <button
+                              type="button"
+                              key={l}
+                              className={'bubble ' + state}
+                              disabled={closed}
+                              aria-pressed={picked === l}
+                              aria-label={
+                                  'Questão ' + item.number + ', ' + l + (closed && l === item.answer ? ', correta' : '')
+                              }
+                              onClick={() => mark(item.number, l)}
+                          >
+                              {l}
+                          </button>
+                      );
+                  })
+                : 'Anulada'}
+        </li>
+    );
+});
+
+function AnswerSheet({ card: c, save }: { card: Card; save: Save }) {
+    const confirm = useRef<HTMLDialogElement>(null);
+    const latest = useRef(c);
+    latest.current = c;
+    const key = 'exam:' + c.start;
+    const papers = book(c);
+    const blank = papers
+        .flatMap((e) => items(c, e.items as Item[]))
+        .filter((i) => i.answer && !c.answers[i.number]).length;
+
+    const mark = useCallback((n: number, letter: string) => {
+        const answers = { ...latest.current.answers };
+        if (answers[n] === letter) delete answers[n];
+        else answers[n] = letter;
+        save(key, { ...latest.current, answers });
+    }, []);
+
+    // Phones often discard this page while the PDF is open.
+    useEffect(() => {
+        const place = 'scroll:' + key;
+        if (sessionStorage[place]) window.scrollTo(0, Number(sessionStorage[place]));
+        const keep = () => (sessionStorage[place] = scrollY);
+        document.addEventListener('visibilitychange', keep);
+        return () => document.removeEventListener('visibilitychange', keep);
+    }, [key]);
+
+    function nextBlank() {
+        const rows = [...document.querySelectorAll<HTMLElement>('.sheet .blank')];
+        const row = rows.find((r) => r.getBoundingClientRect().top > innerHeight * 0.6) || rows[0];
+        row?.scrollIntoView({ block: 'center' });
+        row?.querySelector('button')?.focus({ preventScroll: true });
+    }
+
+    return (
+        <>
+            <a className="back" href="#provas">
+                <ChevronLeft size={20} aria-hidden /> Provas
+            </a>
+            <div className="examBar">
+                <h1>
+                    Enem {c.year}, {c.day}º dia
+                </h1>
+                <Clock card={c} />
+                {!c.end &&
+                    (blank ? (
+                        <button type="button" className="link" onClick={nextBlank}>
+                            {blank} em branco
+                        </button>
+                    ) : (
+                        <span>Tudo marcado</span>
+                    ))}
+                <a href={papers[0].booklet_url} target="_blank" rel="noreferrer">
+                    PDF <ArrowUpRight size={16} aria-hidden />
+                </a>
+                {!c.end && (
+                    <button type="button" className="primary" onClick={() => confirm.current?.showModal()}>
+                        Entregar
                     </button>
-                ))}
-        </section>
+                )}
+            </div>
+
+            {c.end && (
+                <section className="scores">
+                    <ul>
+                        {papers.map((e) => {
+                            const r = result(c, e.area);
+                            return (
+                                <li key={e.id}>
+                                    <b>{areas[e.area]}</b>
+                                    <Scale marks={[r]} label={`${fmt(r.value)} pontos, margem de ${fmt(r.error)}`} />
+                                    <span>
+                                        <strong>{fmt(r.value)}</strong> ± {fmt(r.error)}
+                                    </span>
+                                    <small>
+                                        {r.right} acertos em {r.total}
+                                    </small>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                    <Axis />
+                </section>
+            )}
+
+            {papers.map((e) => {
+                const list = items(c, e.items as Item[]);
+                return (
+                    <section key={e.id} className="sheet">
+                        <h2>{areas[e.area]}</h2>
+                        <div>
+                            {[0, 15, 30].map((from) => (
+                                <ol key={from}>
+                                    {list.slice(from, from + 15).map((item) => (
+                                        <Row
+                                            key={item.number}
+                                            item={item}
+                                            picked={c.answers[item.number]}
+                                            closed={!!c.end}
+                                            mark={mark}
+                                        />
+                                    ))}
+                                </ol>
+                            ))}
+                        </div>
+                    </section>
+                );
+            })}
+            <small>
+                {c.end
+                    ? 'A nota é uma estimativa pela TRI. Questões anuladas ou sem parâmetro do Inep ficam de fora.'
+                    : 'Toque de novo na alternativa para apagar.'}
+                {papers.some((e) => e.area === 'LC') && ` Língua: ${c.lang === 'en' ? 'inglês' : 'espanhol'}.`}
+            </small>
+
+            <dialog ref={confirm} aria-labelledby="finish-title">
+                <h2 id="finish-title">Entregar a prova?</h2>
+                <p>
+                    {blank
+                        ? `${count(blank, 'questão em branco conta', 'questões em branco contam')} como erro.`
+                        : 'Todas as questões estão marcadas.'}{' '}
+                    Depois de entregar, não dá para mudar as respostas.
+                </p>
+                <form method="dialog" className="actions">
+                    <button className="secondary">Continuar a prova</button>
+                    <button
+                        className="primary"
+                        onClick={() => {
+                            save(key, { ...c, end: Date.now() });
+                            window.scrollTo(0, 0);
+                        }}
+                    >
+                        Entregar
+                    </button>
+                </form>
+            </dialog>
+        </>
     );
 }

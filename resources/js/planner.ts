@@ -1,6 +1,5 @@
 import { questions, today, day, type Store, type Q } from './study';
-import { cards } from './Exams';
-import { essays } from './Essay';
+import { cards, essays } from './records';
 export const subjects = ['Matemática', 'Física', 'Química', 'Biologia'];
 export const weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export const levels = ['Mista', 'Fácil', 'Média', 'Difícil'];

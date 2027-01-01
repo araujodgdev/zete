@@ -5,11 +5,11 @@ import { frames } from '../../public/zete/atlas.json';
 
 type Mood = 'focus' | 'proud' | 'curious' | 'rest';
 
-export function Zete({ mood = 'focus' }: { mood?: Mood }) {
+export function Zete({ mood = 'focus', still = false }: { mood?: Mood; still?: boolean }) {
     return (
         <picture className="zete">
-            <source media="(prefers-reduced-motion: no-preference)" srcSet={`/zete/${mood}.webp`} />
-            <img src={`/zete/${mood}.png`} alt="Zete, a onça-pintada" width="256" height="256" />
+            {!still && <source media="(prefers-reduced-motion: no-preference)" srcSet={`/zete/${mood}.webp`} />}
+            <img src={`/zete/${mood}.png`} alt="" width="256" height="256" />
         </picture>
     );
 }

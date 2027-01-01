@@ -1,270 +1,229 @@
-import { courses, questions, areas, today, fmt, type Q, type Store } from './study';
+import { useState } from 'react';
+import { colorOf } from './Brand';
+import { book, cards, essays, result } from './records';
+import { Axis, Scale } from './Scale';
 import { score } from './score';
-import { cards, book, result, items } from './Exams';
-import { essays } from './Essay';
+import { areas, count, courses, fmt, questions, shortDate, topics, type Q, type Store } from './study';
+
 const keys = Object.keys(areas);
-export default function Dashboard({
-    data,
-    start,
-    navigate,
-}: {
-    navigate: (page: string) => void;
-    data: Store;
-    start: (q: Q) => void;
-}) {
-    const done = questions.filter((q) => data[q.id]);
-    const errors: Record<string, number> = {};
-    for (const q of done) if (data[q.id].wrong) errors[q.name] = (errors[q.name] || 0) + data[q.id].wrong;
-    const mistakes = Object.keys(errors).sort((a, b) => errors[b] - errors[a]);
-    const values = keys.map((a) => {
-        if (a === 'RE')
-            return essays(data)[0] ? { value: essays(data)[0].total, error: 0, source: 'Última redação' } : null;
+type Estimate = { value: number; error: number; source: string };
+
+const points = (v: Estimate) => (v.error ? fmt(v.value) : String(v.value));
+
+function estimates(data: Store): (Estimate | null)[] {
+    return keys.map((area) => {
+        if (area === 'RE') {
+            const last = essays(data)[0];
+            return last ? { value: last.total, error: 0, source: 'Última redação' } : null;
+        }
         const exam = cards(data)
-            .filter((c) => c.end && book(c).some((e) => e.area === a))
+            .filter((c) => c.end && book(c).some((e) => e.area === area))
             .sort((a, b) => b.end! - a.end!)[0];
-        if (exam) return { ...result(exam, a), source: 'Prova de ' + exam.year };
-        const qs = done.filter((q) => q.area === a && q.item.a != null);
-        return qs.length >= 10
-            ? {
-                  ...score(
-                      a,
-                      qs.map((q) => q.item),
-                      (i) => data[qs.find((q) => q.item === i)!.id].first,
-                  ),
-                  source: 'Primeiras respostas',
-              }
-            : null;
+        if (exam) return { ...result(exam, area), source: 'Prova de ' + exam.year };
+        const pool = questions.filter((q) => data[q.id] && q.area === area && q.item.a != null);
+        if (pool.length < 10) return null;
+        const first = new Map(pool.map((q) => [q.item, data[q.id].first]));
+        return {
+            ...score(
+                area,
+                pool.map((q) => q.item),
+                (i) => first.get(i),
+            ),
+            source: count(pool.length, 'questão', 'questões') + ' do treino',
+        };
     });
+}
+
+export default function Dashboard({ data, start }: { data: Store; start: (q: Q) => void }) {
+    const [course, setCourse] = useState(0);
+    const [all, showAll] = useState(false);
+    const done = questions.filter((q) => data[q.id]);
     const right = done.filter((q) => data[q.id].first === q.answer).length;
+    const values = estimates(data);
     const finished = cards(data).filter((c) => c.end);
-    const next = questions.find((q) => !data[q.id]);
+    const c = courses[course];
+    const average = values.reduce((sum, v, i) => sum + (v?.value || 0) * c.weights[i], 0) / 10;
+    const below = keys.filter((_, i) => values[i] && values[i]!.value < c.min[i]);
+    const ranking = topics
+        .map((t) => {
+            const list = done.filter((q) => q.topic === t.id);
+            return {
+                ...t,
+                done: list.length,
+                right: list.filter((q) => data[q.id].first === q.answer).length,
+                missed: list.filter((q) => data[q.id].wrong),
+            };
+        })
+        .filter((t) => t.missed.length)
+        .sort((a, b) => b.missed.length - a.missed.length || a.right / a.done - b.right / b.done);
+
+    function missing(area: string, i: number) {
+        if (area === 'RE') return <a href="#redacao">Registrar uma redação</a>;
+        const valid = done.filter((q) => q.area === area && q.item.a != null).length;
+        return i < 2 ? (
+            <a href="#provas">Fazer uma prova</a>
+        ) : (
+            <a href="#treino">Faltam {count(10 - valid, 'questão', 'questões')}</a>
+        );
+    }
+
     return (
-        <section className="statsHub">
-            <div className="pageTitle">
-                <h1>Progresso</h1>
-                <span>
-                    {done.length} de {questions.length} questões
-                </span>
-            </div>
-            <div className="deskGrid">
-                <div className="flow">
-                    <section className="feature">
-                        <div className="featureText">
-                            <b>Acertos de primeira</b>
-                            <h2>{done.length ? right + ' de ' + done.length : 'Comece seu treino'}</h2>
-                            <p>
-                                {done.length
-                                    ? questions.length === done.length
-                                        ? 'Você concluiu o banco de questões.'
-                                        : questions.length - done.length === 1
-                                          ? 'Falta 1 questão.'
-                                          : 'Faltam ' +
-                                            (questions.length - done.length) +
-                                            ' questões para completar o mapa.'
-                                    : 'A cada questão, um ponto no mapa.'}
-                            </p>
-                            <button className="primary" onClick={() => (next ? start(next) : navigate('Treino'))}>
-                                {done.length ? 'Continuar treino' : 'Resolver questão'}
-                            </button>
-                        </div>
-                        {!done.length ? (
-                            <svg className="accuracy" viewBox="0 0 185 180" aria-hidden="true">
-                                <g stroke="#18223a" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-                                    {[74, 57, 40, 23].map((r, i) => (
-                                        <circle
-                                            key={r}
-                                            cx="79"
-                                            cy="99"
-                                            r={r}
-                                            fill={['#5974fa', '#fffdf4', '#ff8876', '#ffdb54'][i]}
-                                        />
-                                    ))}
-                                    <path d="M79 99L162 16M79 79v20h20" fill="none" strokeWidth="5" />
-                                    <path d="M135 43V23L156 3v19l21 1-21 20z" fill="#51c7a5" />
-                                    <path d="M135 43l21-21" />
-                                </g>
-                            </svg>
-                        ) : (
-                            <svg className="accuracy" viewBox="0 0 180 180" aria-label="Percentual de acertos">
-                                <circle
-                                    cx="90"
-                                    cy="90"
-                                    r="73"
-                                    stroke="currentColor"
-                                    opacity=".1"
-                                    fill="none"
-                                    strokeWidth="16"
-                                />
-                                <circle
-                                    cx="90"
-                                    cy="90"
-                                    r="73"
-                                    stroke="var(--accent)"
-                                    strokeWidth="16"
-                                    fill="none"
-                                    pathLength="100"
-                                    strokeDasharray={(100 * right) / (done.length || 1) + ' 100'}
-                                    transform="rotate(-90 90 90)"
-                                />
-                                <text
-                                    x="90"
-                                    y="103"
-                                    textAnchor="middle"
-                                    fill="currentColor"
-                                    fontSize="39"
-                                    fontWeight="760"
-                                >
-                                    {done.length ? Math.round((right / done.length) * 100) + '%' : '—'}
-                                </text>
-                            </svg>
-                        )}
-                    </section>
-                    <section className="module">
-                        <h2>Nota estimada</h2>
-                        {keys.map((a, i) => {
-                            const v = values[i];
-                            return (
-                                <button
-                                    className="line scoreLine"
-                                    key={a}
-                                    onClick={() =>
-                                        navigate(
-                                            a === 'RE'
-                                                ? 'Redação'
-                                                : i < 2 || v?.source.startsWith('Prova')
-                                                  ? 'Provas'
-                                                  : 'Treino',
-                                        )
-                                    }
-                                >
-                                    <b>{areas[a]}</b>
-                                    <span>
-                                        {v ? (
-                                            <>
-                                                {fmt(v.value)}
-                                                {v.error ? ' ± ' + fmt(v.error) : ''}
-                                                <small>{v.source}</small>
-                                            </>
-                                        ) : a === 'RE' ? (
-                                            'Registre uma nota'
-                                        ) : i < 2 ? (
-                                            'Conclua uma prova'
-                                        ) : (
-                                            done.filter((q) => q.area === a && q.item.a != null).length +
-                                            ' de 10 questões válidas'
-                                        )}
-                                    </span>
-                                </button>
-                            );
-                        })}
-                        <small>
-                            A margem equivale a um desvio-padrão. A última prova completa da área tem prioridade sobre
-                            os treinos. A estimativa não substitui a nota oficial do Inep.
-                        </small>
-                        <details>
-                            <summary>Comparar com os cortes da UFPE · Recife</summary>
-                            <p>Sisu 2026 · Ampla concorrência</p>
-                            {courses.map((c) => {
-                                const avg = values.reduce((s, v, i) => s + (v?.value || 0) * c.weights[i], 0) / 10;
-                                return (
-                                    <div key={c.name}>
-                                        <b>
-                                            {c.name} · Corte {fmt(c.cut)}
-                                        </b>
-                                        <p>
-                                            {values.every(Boolean)
-                                                ? 'Média ' +
-                                                  fmt(avg) +
-                                                  ' · ' +
-                                                  fmt(Math.abs(avg - c.cut)) +
-                                                  (avg < c.cut ? ' abaixo' : ' acima')
-                                                : 'Complete as cinco notas para comparar.'}
-                                        </p>
-                                        {values.some((v, i) => v && v.value < c.min[i]) && (
-                                            <p className="warning">
-                                                Abaixo do mínimo em{' '}
-                                                {keys
-                                                    .filter((a, i) => values[i] && values[i]!.value < c.min[i])
-                                                    .map((a) => areas[a])
-                                                    .join(', ')}
-                                                .
-                                            </p>
-                                        )}
-                                        <details>
-                                            <summary>Pesos e mínimos</summary>
-                                            {keys.map((a, i) => (
-                                                <p key={a}>
-                                                    {areas[a]} · peso {c.weights[i]} · mínimo {c.min[i]}
-                                                    {values[i] && values[i]!.value < c.min[i] ? ' (abaixo)' : ''}
-                                                </p>
-                                            ))}
-                                        </details>
-                                    </div>
-                                );
-                            })}
-                        </details>
-                    </section>
+        <>
+            <h1>Progresso</h1>
+            <section className="scores">
+                <header className="heading">
+                    <h2>Nota estimada</h2>
+                </header>
+                <ul>
+                    {keys.map((area, i) => {
+                        const v = values[i];
+                        return (
+                            <li key={area}>
+                                <b>{areas[area]}</b>
+                                <Scale marks={v ? [v] : []} label={v ? points(v) + ' pontos' : 'Sem nota'} />
+                                {v ? (
+                                    <>
+                                        <span>
+                                            <strong>{points(v)}</strong>
+                                            {v.error > 0 && ' ± ' + fmt(v.error)}
+                                        </span>
+                                        <small>{v.source}</small>
+                                    </>
+                                ) : (
+                                    <span>{missing(area, i)}</span>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ul>
+                <Axis />
+                <small>
+                    A faixa mostra um desvio-padrão para cada lado. Vale a última prova completa da área; sem prova,
+                    valem suas primeiras respostas no treino. A estimativa não substitui a nota do Inep.
+                </small>
+            </section>
+
+            <section>
+                <header className="heading">
+                    <h2>UFPE, Recife</h2>
+                    <p>Sisu 2026, ampla concorrência</p>
+                </header>
+                <div className="segmented" role="group" aria-label="Curso">
+                    {courses.map(({ name }, i) => (
+                        <button type="button" key={name} aria-pressed={i === course} onClick={() => setCourse(i)}>
+                            {name}
+                        </button>
+                    ))}
                 </div>
-                <aside className="flow">
-                    <section className="module">
-                        <h2>Erros por assunto</h2>
-                        {!mistakes.length && (
-                            <p>Quando você errar uma questão, toque no assunto aqui para refazê-la.</p>
-                        )}
-                        {mistakes.map((name) => (
-                            <details key={name}>
-                                <summary>
-                                    {name} · {errors[name]}
-                                </summary>
-                                {done
-                                    .filter((q) => q.name === name && data[q.id].wrong)
-                                    .map((q) => (
-                                        <button className="line" key={q.id} onClick={() => start(q)}>
-                                            {q.id} · {data['note' + q.id] || 'Refazer'}
-                                        </button>
-                                    ))}
-                            </details>
+                <p className="lead">
+                    {values.every(Boolean)
+                        ? average < c.cut
+                            ? `Sua média é ${fmt(average)}. Faltam ${fmt(c.cut - average)} pontos para o corte de ${fmt(c.cut)}.`
+                            : `Sua média é ${fmt(average)}, acima do corte de ${fmt(c.cut)}.`
+                        : `O corte foi ${fmt(c.cut)}. Complete as cinco notas para comparar.`}
+                </p>
+                {below.length > 0 && (
+                    <p className="flag">Abaixo do mínimo em {below.map((a) => areas[a]).join(', ')}.</p>
+                )}
+                <table className="weights">
+                    <thead>
+                        <tr>
+                            <th scope="col">Área</th>
+                            <th scope="col">Peso</th>
+                            <th scope="col">Mínimo</th>
+                            <th scope="col">Sua nota</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {keys.map((a, i) => (
+                            <tr key={a}>
+                                <th scope="row">{areas[a]}</th>
+                                <td>{c.weights[i]}</td>
+                                <td>{c.min[i]}</td>
+                                <td className={below.includes(a) ? 'flag' : undefined}>
+                                    {values[i] ? points(values[i]) : 'Sem nota'}
+                                </td>
+                            </tr>
                         ))}
-                    </section>
-                    <section className="module">
-                        <h2>Histórico de provas</h2>
-                        {!finished.length && (
-                            <>
-                                <p>Faça uma prova completa para comparar suas notas por área.</p>
-                                <button className="secondary" onClick={() => navigate('Provas')}>
-                                    Escolher prova
-                                </button>
-                            </>
-                        )}
-                        {cards(data)
-                            .filter((c) => c.end)
-                            .map((c) => (
-                                <p key={c.start}>
-                                    {today(c.end).split('-').reverse().join('/')} ·{' '}
-                                    {book(c)
-                                        .map((e) => areas[e.area] + ' ' + fmt(result(c, e.area).value))
-                                        .join(' · ')}
-                                </p>
-                            ))}
-                    </section>
-                    <section className="module">
-                        <details>
-                            <summary>Ver mapa de questões</summary>
-                            <div className="gridDots">
-                                {questions.map((q) => (
-                                    <button
-                                        className={data[q.id] ? 'ink' : ''}
-                                        key={q.id}
-                                        aria-label={q.id + ' ' + q.name}
-                                        title={q.name}
-                                        onClick={() => start(q)}
-                                    />
-                                ))}
-                            </div>
-                        </details>
-                    </section>
-                </aside>
-            </div>
-        </section>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <header className="heading">
+                    <h2>Onde você mais erra</h2>
+                    {done.length > 0 && (
+                        <p>
+                            {right} de {done.length} acertos de primeira
+                        </p>
+                    )}
+                </header>
+                {ranking.length ? (
+                    <ul className="topics">
+                        {ranking.slice(0, all ? undefined : 8).map((t) => (
+                            <li key={t.id} className={colorOf(t.subject)}>
+                                <details>
+                                    <summary>
+                                        <b>{t.name}</b>
+                                        <progress value={t.right} max={t.done} aria-label="Acertos de primeira" />
+                                        <span>
+                                            {t.right} de {t.done} certas
+                                        </span>
+                                    </summary>
+                                    <ul className="rows">
+                                        {t.missed.map((q) => (
+                                            <li key={q.id}>
+                                                <button type="button" onClick={() => start(q)}>
+                                                    <b>
+                                                        Enem {q.year}, questão {q.n}
+                                                    </b>
+                                                    <span>{data['note' + q.id] || 'Refazer'}</span>
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </details>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="empty">Os assuntos das questões que você errar aparecem aqui.</p>
+                )}
+                {ranking.length > 8 && (
+                    <button type="button" className="link" onClick={() => showAll(!all)}>
+                        {all ? 'Mostrar menos' : `Mostrar os ${ranking.length} assuntos`}
+                    </button>
+                )}
+            </section>
+
+            <section>
+                <header className="heading">
+                    <h2>Provas feitas</h2>
+                </header>
+                {finished.length ? (
+                    <ul className="rows">
+                        {finished.map((card) => (
+                            <li key={card.start}>
+                                <a href={'#provas/' + card.start}>
+                                    <b>
+                                        Enem {card.year}, {card.day}º dia
+                                    </b>
+                                    <span>
+                                        {book(card)
+                                            .map((e) => areas[e.area] + ' ' + fmt(result(card, e.area).value))
+                                            .join(', ')}
+                                    </span>
+                                    <small>{shortDate(card.end!)}</small>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="empty">
+                        Nenhuma ainda. <a href="#provas">Escolher uma prova</a>
+                    </p>
+                )}
+            </section>
+        </>
     );
 }

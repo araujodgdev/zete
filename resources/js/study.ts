@@ -22,6 +22,8 @@ export type Q = (typeof questions)[number];
 export const day = 86400000;
 export const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 export const today = (t = Date.now()) => new Date(t - 3 * 3600000).toISOString().slice(0, 10);
+export const shortDate = (t: number) => today(t).split('-').reverse().join('/');
+export const count = (n: number, one: string, many: string) => n + ' ' + (n === 1 ? one : many);
 export const session = { account: '' };
 export async function post(url: string, data: unknown) {
     const res = await fetch('/' + url, {

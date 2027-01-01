@@ -1,8 +1,9 @@
+import { ArrowUp } from 'lucide-react';
 import { Zete } from './Zete';
 import { useState, useRef, useEffect } from 'react';
-import { post, today, questions, type Store, type Save } from './study';
+import { count, post, today, questions, type Store, type Save } from './study';
 import { agenda, subjects, weekdays, readPlan, valid, type Plan } from './planner';
-import { Schedule } from './Plan';
+import Week from './Week';
 
 type Turn = { user: string; reply: string };
 type Chat = { turns: Turn[]; plan: Plan; stage: number };
@@ -193,63 +194,50 @@ export default function PlanChat({
         }
     }
     return (
-        <section className="dialogue">
-            <div className="thread" role="log" aria-label="Conversa sobre o plano">
-                <div className="said">
-                    <strong className="mateLabel">
-                        <span aria-hidden="true">
-                            <Zete />
-                        </span>{' '}
-                        Zete
-                    </strong>
-                    <p>{intro}</p>
-                    {!active && <span>Pode começar pelo que está mais difícil hoje.</span>}
-                </div>
+        <section className="chat">
+            <div role="log" aria-label="Conversa sobre o plano">
+                <Zete />
+                <p>{intro}</p>
                 {turns.map(({ user, reply }, i) => (
                     <div key={i}>
                         <p className="mine">{user}</p>
-                        <div className="said">
-                            <strong className="mateLabel">
-                                <span aria-hidden="true">
-                                    <Zete />
-                                </span>{' '}
-                                Zete
-                            </strong>
-                            <p>{reply}</p>
-                        </div>
+                        <p>{reply}</p>
                     </div>
                 ))}
                 <div ref={latest}>
                     {pending && (
                         <>
                             <p className="mine">{pending}</p>
-                            <p role="status">Preparando a resposta…</p>
+                            <p role="status">Pensando no seu plano…</p>
                         </>
                     )}
                 </div>
             </div>
             {proposal && !pending && (
-                <section className="module proposal">
+                <section className="proposal">
                     <h2>{plan.goal}</h2>
                     <p>
-                        {plan.focus.join(', ')} · {plan.minutes} min por sessão ·{' '}
-                        {plan.level === 'Mista' ? 'Dificuldade variada' : plan.level}
+                        {plan.focus.join(', ')}. {plan.minutes} minutos por dia
+                        {plan.level !== 'Mista' && ', nível ' + plan.level.toLowerCase()}
+                        {plan.topic && ', com prioridade em ' + plan.topic}. Erros voltam em{' '}
+                        {count(plan.review, 'dia', 'dias')}.
                     </p>
-                    <p>
-                        {plan.topic && plan.topic + ' · '}Revisão em {plan.review} {plan.review === 1 ? 'dia' : 'dias'}{' '}
-                        · Até {plan.date.split('-').reverse().join('/')}
-                    </p>
-                    <Schedule tasks={tasks} />
-                    <button className="primary" disabled={!valid(plan) || !tasks.length} onClick={() => apply(plan)}>
-                        Aplicar plano
+                    <Week tasks={tasks} />
+                    <button
+                        type="button"
+                        className="primary"
+                        disabled={!valid(plan) || !tasks.length}
+                        onClick={() => apply(plan)}
+                    >
+                        Usar este plano
                     </button>
                 </section>
             )}
             {error && <p role="alert">{error}</p>}
             {!pending && !!suggestions?.length && (
-                <div className="choices">
+                <div className="chips">
                     {suggestions.map((s) => (
-                        <button key={s} onClick={() => send(s)}>
+                        <button type="button" key={s} onClick={() => void send(s)}>
                             {s}
                         </button>
                     ))}
@@ -259,39 +247,37 @@ export default function PlanChat({
                 className="composer"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    send(msg);
+                    void send(msg);
                 }}
             >
                 <textarea
-                    rows={2}
+                    rows={1}
                     maxLength={1000}
                     aria-label="Mensagem"
-                    placeholder={active || proposal ? 'Escreva o que quer mudar…' : 'Escreva sua resposta…'}
+                    placeholder={active || proposal ? 'Diga o que quer mudar' : 'Escreva sua resposta'}
                     value={msg}
                     disabled={!!pending}
                     onChange={(e) => write(e.target.value)}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                             e.preventDefault();
-                            send(msg);
+                            void send(msg);
                         }
                     }}
                 />
-                <button className="primary" disabled={!!pending || !msg.trim()}>
-                    Enviar
+                <button className="primary" disabled={!!pending || !msg.trim()} aria-label="Enviar">
+                    <ArrowUp size={21} aria-hidden />
                 </button>
             </form>
-            <small>
-                {enabled
-                    ? 'O Claude recebe a conversa, seu plano e o resumo do treino. Até 20 respostas por dia.'
-                    : 'Conversa guiada · O Claude está desativado neste servidor.'}
-            </small>
-            <div className="row">
-                <button disabled={!!pending} onClick={() => manual(plan)}>
-                    Ajustar manualmente
+            {enabled && (
+                <small>O Claude recebe a conversa, seu plano e um resumo do treino. Até 20 respostas por dia.</small>
+            )}
+            <div className="actions">
+                <button type="button" className="link" disabled={!!pending} onClick={() => manual(plan)}>
+                    Preencher sem conversar
                 </button>
                 {(active || turns.length > 0) && (
-                    <button disabled={!!pending} onClick={cancel}>
+                    <button type="button" className="link" disabled={!!pending} onClick={cancel}>
                         {active ? 'Voltar ao plano' : 'Recomeçar'}
                     </button>
                 )}
