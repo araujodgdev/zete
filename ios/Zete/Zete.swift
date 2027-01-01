@@ -27,7 +27,7 @@ struct Item {
 }
 let subjects = ["Matemática","Física","Química","Biologia"]
 let letters = ["A","B","C","D","E"]
-let blue = Color(red: 0.17, green: 0.25, blue: 0.86)
+let blue = Color(red: 0.06, green: 0.13, blue: 0.66)
 let night = Color(red: 0.08, green: 0.10, blue: 0.18)
 let mint = Color(red: 0, green: 0.44, blue: 0.31)
 let redInk = Color(red: 0.76, green: 0.18, blue: 0.16)
@@ -135,7 +135,7 @@ struct Study: View {
                         Text(upcoming.source).font(.caption)
                     }
                     Spacer(minLength:0)
-                    Jaguar(width:96)
+                    Jaguar(width:96,onBlue:true)
                 }
                 Button { begin(upcoming,"") } label: {
                     #if os(iOS)

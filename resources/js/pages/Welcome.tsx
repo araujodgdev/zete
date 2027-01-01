@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import { ChevronLeft } from 'lucide-react';
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import type { Mode } from '../Access';
@@ -54,7 +55,11 @@ export default function Welcome({ user, entries, enabled }: Props) {
         const last = demo.find((q) => q.id === sessionStorage.lastDemo) || demo.at(-1);
         if (last) {
             setAnswered({ id: last.id, choice: sessionStorage['demo:' + last.id] });
-            go('treino/' + last.id, { replace: true });
+            // Inertia rewrites the URL as it starts, which would erase a hash set before that.
+            const stop = router.on('navigate', () => {
+                stop();
+                go('treino/' + last.id, { replace: true });
+            });
         }
         for (const q of demo) {
             if (!data[q.id]) answer(q, sessionStorage['demo:' + q.id]);
