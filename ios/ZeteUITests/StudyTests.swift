@@ -53,8 +53,15 @@ final class StudyTests: XCTestCase {
         capture("8-hoje-escuro")
         XCTAssertLessThan(brightness(), 0.5, "Ative o modo escuro no simulador antes deste teste")
         app.buttons["Resolver questão"].tap()
-        find(app.buttons["Fechar questão"])
+        find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'A, '")).firstMatch).tap()
+        find(app.buttons["Conferir resposta"])
         capture("9-questao-escuro")
+        app.buttons["Fechar questão"].tap()
+        find(app.tabBars.buttons["Progresso"]).tap()
+        capture("10-progresso-escuro")
+        find(app.tabBars.buttons["Online"]).tap()
+        find(app.buttons["Abrir zete online"])
+        capture("11-conta-escuro")
     }
 
     @discardableResult

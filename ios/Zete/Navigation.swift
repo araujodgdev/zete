@@ -64,12 +64,12 @@ extension Study {
 
 extension View {
     @ViewBuilder
-    func primaryAction() -> some View {
+    func primaryAction(_ color: Color) -> some View {
         #if os(iOS)
         if #available(iOS 26.0, *) {
-            self.buttonStyle(.glass).controlSize(.large).buttonBorderShape(.capsule)
+            self.buttonStyle(.glassProminent).tint(color).controlSize(.large).buttonBorderShape(.capsule)
         } else {
-            self.buttonStyle(.bordered).controlSize(.large).buttonBorderShape(.capsule)
+            self.buttonStyle(.borderedProminent).tint(color).controlSize(.large).buttonBorderShape(.capsule)
         }
         #else
         self

@@ -54,6 +54,13 @@ struct Study: View {
     var ink: Color { dark ? .white : night }
     var paper: Color { dark ? night : .white }
     var tint: Color { dark ? Color.white.opacity(0.09) : mist }
+    var card: Color {
+        #if os(iOS)
+        Color(uiColor:.secondarySystemGroupedBackground)
+        #else
+        tint
+        #endif
+    }
     var muted: Color { ink.opacity(0.7) }
     var accent: Color { dark ? Color(red:0.69,green:0.76,blue:1) : blue }
     var done: Int { bank.filter { answers[$0.id] != nil }.count }
@@ -158,7 +165,7 @@ struct Study: View {
                 }
             }
             #if os(iOS)
-            .padding(.horizontal,14).background(Color(uiColor:.secondarySystemGroupedBackground),in:RoundedRectangle(cornerRadius:24,style:.continuous))
+            .padding(.horizontal,14).background(card,in:RoundedRectangle(cornerRadius:24,style:.continuous))
             #endif
             if !misses.isEmpty { reviewButton }
         }
@@ -209,7 +216,7 @@ struct Study: View {
             #endif
             Button {
                 if let item = list.first(where: { answers[$0.id] == nil }) ?? list.first { begin(item,subject) }
-            } label: { actionLabel("Treinar todos os assuntos") }.primaryAction()
+            } label: { actionLabel("Treinar todos os assuntos") }.primaryAction(accent)
             Text("Por assunto").font(.headline)
             ForEach(names, id: \.self) { name in
                 let subset = list.filter { $0.topic == name }
@@ -229,7 +236,7 @@ struct Study: View {
     var reviewButton: some View {
         Button { if let item = misses.first { begin(item,"",true) } } label: {
             Text("Revisar erros (\(misses.count))").bold().foregroundColor(accent).frame(maxWidth:.infinity)
-                .padding(.vertical,16).background(tint).cornerRadius(16)
+                .padding(.vertical,16).background(card).cornerRadius(16)
         }
     }
     var history: some View {
@@ -241,7 +248,7 @@ struct Study: View {
                 Text("Treino offline").font(.headline)
                 Text("\(done) de \(bank.count) questões").font(.title2).bold()
                 Text("\(done - misses.count) acertos na última tentativa").foregroundColor(muted)
-            }.frame(maxWidth:.infinity,alignment:.leading).padding(20).background(tint).cornerRadius(20)
+            }.frame(maxWidth:.infinity,alignment:.leading).padding(20).background(card).cornerRadius(20)
             if misses.isEmpty {
                 Text(done == 0 ? "Responda à primeira questão para iniciar seu histórico." : "Tudo em dia. Nenhum erro para revisar.").foregroundColor(muted)
                 Button("Treinar agora") { begin(upcoming,"") }.bold().foregroundColor(accent)
@@ -273,7 +280,7 @@ struct Study: View {
                 Text("Continue seus estudos no zete").font(.title2).bold()
                 Spacer()
                 Jaguar(width:94)
-            }.padding(18).background(tint).cornerRadius(20)
+            }.padding(18).background(card).cornerRadius(20)
             Text("Entre com a mesma conta do site para acessar seu plano e seu histórico.")
             onlineButton
             Text("No modo online").font(.headline)
@@ -287,14 +294,14 @@ struct Study: View {
     }
     var onlineButton: some View {
         #if os(iOS)
-        Button { connected = true } label: { actionLabel("Abrir zete online") }.primaryAction()
+        Button { connected = true } label: { actionLabel("Abrir zete online") }.primaryAction(accent)
         #else
         Text("Na prévia do Cloud, o treino vale para esta sessão. Para entrar, use o link do site na conversa.").font(.subheadline).foregroundColor(muted)
         #endif
     }
     func actionLabel(_ text:String) -> some View {
         #if os(iOS)
-        Text(text).bold().foregroundStyle(accent).frame(maxWidth:.infinity,minHeight:28)
+        Text(text).bold().foregroundStyle(paper).frame(maxWidth:.infinity,minHeight:28)
         #else
         Text(text).bold().foregroundColor(accent)
             .frame(maxWidth:.infinity,minHeight:54)
@@ -365,7 +372,7 @@ struct Study: View {
                         checked = true
                     }
                 } label: { actionLabel(checked ? "Continuar" : "Conferir resposta") }
-                .primaryAction()
+                .primaryAction(accent)
             }
         }.padding(.horizontal,16).padding(.vertical,12).frame(maxWidth:620)
     }
