@@ -16,10 +16,10 @@
    productRefGroup = AA0000000000000000000003;
    projectDirPath = "";
    projectRoot = "";
-   targets = (AA0000000000000000000006,);
+   targets = (AA0000000000000000000006, AA0000000000000000000020,);
   };
-  AA0000000000000000000002 = { isa = PBXGroup; children = (AA0000000000000000000004, AA0000000000000000000003,); sourceTree = "<group>"; };
-  AA0000000000000000000003 = { isa = PBXGroup; children = (AA0000000000000000000005,); name = Products; sourceTree = "<group>"; };
+  AA0000000000000000000002 = { isa = PBXGroup; children = (AA0000000000000000000004, AA0000000000000000000021, AA0000000000000000000003,); sourceTree = "<group>"; };
+  AA0000000000000000000003 = { isa = PBXGroup; children = (AA0000000000000000000005, AA0000000000000000000022,); name = Products; sourceTree = "<group>"; };
   AA0000000000000000000004 = { isa = PBXFileSystemSynchronizedRootGroup; path = Zete; sourceTree = "<group>"; };
   AA0000000000000000000005 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Zete.app; sourceTree = BUILT_PRODUCTS_DIR; };
   AA0000000000000000000006 = {
@@ -39,8 +39,8 @@
   AA0000000000000000000009 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
   AA0000000000000000000011 = { isa = XCConfigurationList; buildConfigurations = (AA0000000000000000000013, AA0000000000000000000014,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
   AA0000000000000000000012 = { isa = XCConfigurationList; buildConfigurations = (AA0000000000000000000015, AA0000000000000000000016,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-  AA0000000000000000000013 = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; IPHONEOS_DEPLOYMENT_TARGET = 17.0; }; name = Debug; };
-  AA0000000000000000000014 = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; SWIFT_VERSION = 5.0; SWIFT_COMPILATION_MODE = wholemodule; IPHONEOS_DEPLOYMENT_TARGET = 17.0; }; name = Release; };
+  AA0000000000000000000013 = { isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; IPHONEOS_DEPLOYMENT_TARGET = 17.0; }; name = Debug; };
+  AA0000000000000000000014 = { isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; SWIFT_COMPILATION_MODE = wholemodule; IPHONEOS_DEPLOYMENT_TARGET = 17.0; }; name = Release; };
   AA0000000000000000000015 = { isa = XCBuildConfiguration; name = Debug; buildSettings = {
     ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
     CODE_SIGN_STYLE = Automatic;
@@ -76,6 +76,44 @@
     PRODUCT_NAME = "$(TARGET_NAME)";
     SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
     TARGETED_DEVICE_FAMILY = "1,2";
+   }; };
+  AA0000000000000000000021 = { isa = PBXFileSystemSynchronizedRootGroup; path = ZeteUITests; sourceTree = "<group>"; };
+  AA0000000000000000000022 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZeteUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+  AA0000000000000000000020 = {
+   isa = PBXNativeTarget;
+   buildConfigurationList = AA0000000000000000000028;
+   buildPhases = (AA0000000000000000000023, AA0000000000000000000024, AA0000000000000000000025,);
+   buildRules = ();
+   dependencies = (AA0000000000000000000026,);
+   fileSystemSynchronizedGroups = (AA0000000000000000000021,);
+   name = ZeteUITests;
+   productName = ZeteUITests;
+   productReference = AA0000000000000000000022;
+   productType = "com.apple.product-type.bundle.ui-testing";
+  };
+  AA0000000000000000000023 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  AA0000000000000000000024 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  AA0000000000000000000025 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  AA0000000000000000000026 = { isa = PBXTargetDependency; target = AA0000000000000000000006; targetProxy = AA0000000000000000000027; };
+  AA0000000000000000000027 = { isa = PBXContainerItemProxy; containerPortal = AA0000000000000000000001; proxyType = 1; remoteGlobalIDString = AA0000000000000000000006; remoteInfo = Zete; };
+  AA0000000000000000000028 = { isa = XCConfigurationList; buildConfigurations = (AA0000000000000000000029, AA0000000000000000000030,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  AA0000000000000000000029 = { isa = XCBuildConfiguration; name = Debug; buildSettings = {
+    CODE_SIGN_STYLE = Automatic;
+    GENERATE_INFOPLIST_FILE = YES;
+    PRODUCT_BUNDLE_IDENTIFIER = dev.araujodg.zete.uitests;
+    PRODUCT_NAME = "$(TARGET_NAME)";
+    SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+    TARGETED_DEVICE_FAMILY = "1,2";
+    TEST_TARGET_NAME = Zete;
+   }; };
+  AA0000000000000000000030 = { isa = XCBuildConfiguration; name = Release; buildSettings = {
+    CODE_SIGN_STYLE = Automatic;
+    GENERATE_INFOPLIST_FILE = YES;
+    PRODUCT_BUNDLE_IDENTIFIER = dev.araujodg.zete.uitests;
+    PRODUCT_NAME = "$(TARGET_NAME)";
+    SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+    TARGETED_DEVICE_FAMILY = "1,2";
+    TEST_TARGET_NAME = Zete;
    }; };
  };
  rootObject = AA0000000000000000000001;

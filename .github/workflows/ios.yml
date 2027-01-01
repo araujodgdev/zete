@@ -1,0 +1,87 @@
+name: iOS
+
+on:
+  push:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: Testes e telas
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ligar o simulador
+        run: |
+          id=$(xcrun simctl list devices available --json |
+            jq -r '.devices | to_entries | map(select(.key | contains("iOS-26"))) | sort_by(.key) | last.value[] | select(.name == "iPhone 17").udid')
+          xcrun simctl boot "$id"
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+      - name: Compilar
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project ios/Zete.xcodeproj -scheme Zete \
+            -destination "id=$SIMULATOR" -derivedDataPath build | xcbeautify --renderer github-actions
+      - name: Testar no modo claro
+        run: |
+          set -o pipefail
+          xcrun simctl bootstatus "$SIMULATOR"
+          xcrun simctl ui "$SIMULATOR" appearance light
+          xcodebuild test-without-building -project ios/Zete.xcodeproj -scheme Zete -destination "id=$SIMULATOR" \
+            -derivedDataPath build -resultBundlePath build/claro.xcresult \
+            -skip-testing:ZeteUITests/StudyTests/testDarkAppearance | xcbeautify --renderer github-actions
+      - name: Testar no modo escuro
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          xcrun simctl ui "$SIMULATOR" appearance dark
+          xcodebuild test-without-building -project ios/Zete.xcodeproj -scheme Zete -destination "id=$SIMULATOR" \
+            -derivedDataPath build -resultBundlePath build/escuro.xcresult \
+            -only-testing:ZeteUITests/StudyTests/testDarkAppearance | xcbeautify --renderer github-actions
+      - name: Separar as telas
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p build/telas
+          for mode in claro escuro; do
+            xcrun xcresulttool export attachments --path "build/$mode.xcresult" --output-path "build/$mode"
+            jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' "build/$mode/manifest.json" |
+              while IFS=$'\t' read -r file name; do cp "build/$mode/$file" "build/telas/${name%%_*}.${file##*.}"; done
+          done
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: telas
+          path: build/telas
+      - name: Empacotar para o simulador
+        run: ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/Zete.app build/Zete-simulador.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zete-simulador
+          path: build/Zete-simulador.zip
+
+  device:
+    name: App para iPhone
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar sem assinatura
+        run: |
+          set -o pipefail
+          xcodebuild build -project ios/Zete.xcodeproj -scheme Zete -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO | xcbeautify --renderer github-actions
+          mkdir -p build/Payload
+          cp -R build/Build/Products/Release-iphoneos/Zete.app build/Payload/
+          cd build && zip -qry Zete-sem-assinatura.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zete-iphone-sem-assinatura
+          path: build/Zete-sem-assinatura.ipa

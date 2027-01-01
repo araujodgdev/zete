@@ -12,6 +12,14 @@ O arquivo Bank.swift contém 127 questões do acervo original. O gerador selecio
 
 Em iOS, **Minha conta** abre o site publicado em WKWebView com armazenamento persistente. Entre na conta do zete para usar o banco completo, o Claude, o plano, a redação e as provas. Os PDFs externos abrem pelo sistema. A chave da Anthropic permanece no servidor. Para usar outro servidor HTTPS, altere a constante address em Zete.swift e valide o login e a política de navegação.
 
+## Compilar sem um Mac
+
+O workflow [iOS](../.github/workflows/ios.yml) roda no GitHub Actions a cada mudança em `ios/`, ou pelo botão **Run workflow**. Ele usa o app em um iPhone simulado e compila a versão para aparelhos. Em cada execução, **Artifacts** traz:
+
+- `telas`: capturas de cada tela do teste.
+- `zete-simulador`: o app para o Simulador do iOS.
+- `zete-iphone-sem-assinatura`: um IPA que precisa ser assinado antes de instalar.
+
 ## Codex Cloud
 
 A prévia compila os mesmos arquivos Swift da pasta Zete para WebAssembly. Ela executa o treino local em memória. Recarregar o aplicativo zera a sessão. Os recursos exclusivos do iOS, como WebKit, câmera e UserDefaults, dependem de teste no Xcode ou no aparelho. A prévia não produz um IPA assinado.
