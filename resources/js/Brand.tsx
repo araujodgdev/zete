@@ -1,20 +1,5 @@
-import { Portrait } from './Zete';
 export function Wordmark() {
-    const e =
-        'M0 18C0 7 7.8 0 18.6 0C30.1 0 37.5 8 36 21H11.2C12.3 28.2 22.8 30.3 27.3 24.2L35.1 28.6C31.4 34.3 25.6 37 18.5 37C7.4 37 0 29.8 0 18ZM11.1 14H25.4C24.2 6.5 12.4 6.4 11.1 14Z';
-    return (
-        <svg className="wordmark" viewBox="0 0 202 59" role="img" aria-label="zete" fill="currentColor">
-            <g transform="translate(0 2) scale(.31)">
-                <Portrait mini />
-            </g>
-            <g transform="translate(69 13) skewX(-5)" fillRule="evenodd">
-                <path d="M2 1H32V9L15 27H33V36H1V28L18 10H2Z" />
-                <path d={e} transform="translate(34 0)" />
-                <path d="M76 1V-8L87-11V1H97V10H87V22Q87 29 96 26L97 35Q76 41 76 23V10H71V1Z" />
-                <path d={e} transform="translate(98 0) scale(.94 1)" />
-            </g>
-        </svg>
-    );
+    return <img className="wordmark" alt="zete" src="/zete/logo.png" width="1080" height="399" />;
 }
 export function ThemeIcon({ dark }: { dark: boolean }) {
     return (

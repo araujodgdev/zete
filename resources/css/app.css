@@ -820,7 +820,12 @@ progress::-webkit-progress-value {
 .wordmark {
     display: block;
     width: 100%;
-    overflow: visible;
+    height: auto;
+}
+.wordmark,
+.zete img {
+    background: transparent;
+    margin: 0;
 }
 .brand {
     width: 166px;
@@ -1688,6 +1693,18 @@ progress::-webkit-progress-value {
     background: var(--sheet);
     border: 1.5px solid var(--line);
     padding: 18px;
+}
+.accountMenu .soundSetting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    cursor: pointer;
+}
+.soundSetting input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
 }
 .accountMenu .swatches {
     gap: 10px;
@@ -2657,9 +2674,7 @@ progress::-webkit-progress-value {
 .workspace .brand {
     width: min(132px, 94%);
 }
-.wordmark {
-    color: var(--ink);
-}
+
 .pocketMate {
     display: none;
 }
@@ -2725,8 +2740,45 @@ progress::-webkit-progress-value {
         white-space: nowrap;
     }
 }
-.workspace .correction > span[aria-hidden] {
+
+.darkmode .wordmark,
+.darkmode .zete img,
+.darkmode .zeteReplay .zete {
+    filter: url('#zete-night');
+}
+.shell:not(.workspace) header > .wrap {
+    width: min(1120px, 92%);
+}
+.shell:not(.workspace) header .tools {
+    margin-left: auto;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+.zeteReplay {
+    position: relative;
+    padding: 0;
+    border: none;
+    background: transparent;
     flex: none;
+    cursor: pointer;
+}
+.zeteReplay .zete {
+    aspect-ratio: 1;
+    background-size: 400% 400%;
+    background-repeat: no-repeat;
+}
+.sheetArt .zete,
+.zete img {
+    width: 100%;
+    height: auto;
+}
+.zeteReplay svg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: #001296;
+    background: #fff7e8;
+    border-radius: 50%;
 }
 
 /* Standalone iPhone layout and touch navigation. */

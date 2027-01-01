@@ -1,4 +1,5 @@
 import { Zete } from '../Zete';
+import { setSound, useSound } from '../sound';
 import { useEffect, useState } from 'react';
 import { session, post, questions, day, type Entry, type Store, type Q } from '../study';
 import Landing from '../Landing';
@@ -114,6 +115,7 @@ export default function Welcome({
         [q, open] = useState<Q>(),
         [initial, init] = useState(''),
         [round, bump] = useState(0);
+    const sound = useSound();
     const [color, paint] = useState(localStorage.color || 'Azul'),
         [dark, toggle] = useState(localStorage.dark === 'true'),
         [filters, filter] = useState<string[]>([]),
@@ -152,7 +154,7 @@ export default function Welcome({
             content: JSON.stringify(value),
             revision: Math.floor((performance.timeOrigin + performance.now()) * 1000),
         });
-        sync();
+        void sync();
     }
     function answer(question: Q, choice: string) {
         const old = data[question.id];
@@ -168,7 +170,7 @@ export default function Welcome({
     useEffect(() => {
         const retry = setInterval(sync, 9000);
         window.addEventListener('online', sync);
-        sync();
+        void sync();
         if (user) {
             if (sessionStorage.targetCourse) {
                 if (data.course == null) save('course', Number(sessionStorage.targetCourse));
@@ -236,6 +238,13 @@ export default function Welcome({
                 'shell ' + (user ? 'workspace ' : !mode ? 'showLanding ' : '') + color + (dark ? ' darkmode' : '')
             }
         >
+            <svg width="0" height="0" className="absolute" aria-hidden="true">
+                <defs>
+                    <filter id="zete-night" colorInterpolationFilters="sRGB">
+                        <feColorMatrix values="1.7 -1.6 1 0 0  .76 -.75 1.12 0 0  0 0 1.7 0 0  0 0 0 1 0" />
+                    </filter>
+                </defs>
+            </svg>
             <header>
                 <div className="wrap row">
                     <button className="brand" onClick={() => navigate('Hoje')}>
@@ -297,6 +306,14 @@ export default function Welcome({
                                 </summary>
                                 <div className="accountMenu">
                                     <strong>{user.email}</strong>
+                                    <label className="soundSetting">
+                                        Efeitos sonoros
+                                        <input
+                                            type="checkbox"
+                                            checked={sound}
+                                            onChange={(event) => setSound(event.currentTarget.checked)}
+                                        />
+                                    </label>
                                     <small>Cor do caderno</small>
                                     <div className="row swatches" role="group" aria-label="Cor do caderno">
                                         {notebooks.map(({ color: c }) => (
@@ -381,7 +398,8 @@ export default function Welcome({
                                 note={(s) => save('note' + q.id, s)}
                                 next={() => {
                                     const upcoming = available.find((i) => !data[i.id] && i.area === q.area) || next;
-                                    upcoming ? start(upcoming) : open(undefined);
+                                    if (upcoming) start(upcoming);
+                                    else open(undefined);
                                 }}
                             />
                         </>

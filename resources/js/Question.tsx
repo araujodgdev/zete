@@ -1,4 +1,4 @@
-import { Zete } from './Zete';
+import { Celebration, Zete } from './Zete';
 import { ArrowUpRight } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { letters, type Q } from './study';
@@ -90,6 +90,7 @@ export default function Question({
 }) {
     const [picked, pick] = useState(initial),
         [done, finish] = useState(!!initial),
+        [submitted, setSubmitted] = useState(false),
         [memo, setMemo] = useState(memoText),
         [topic, setTopic] = useState(false);
     const feedback = useRef<HTMLDivElement>(null);
@@ -151,6 +152,7 @@ export default function Question({
                         className="primary"
                         disabled={!picked}
                         onClick={() => {
+                            setSubmitted(true);
                             finish(true);
                             submit(picked);
                         }}
@@ -176,11 +178,7 @@ export default function Question({
             {done && (
                 <>
                     <div ref={feedback} role="status" className={correct ? 'correction success' : 'correction'}>
-                        {!join && (
-                            <span aria-hidden="true">
-                                <Zete mood={correct ? 'proud' : 'curious'} />
-                            </span>
-                        )}
+                        {!join && (correct ? <Celebration submitted={submitted} /> : <Zete mood="curious" />)}
                         {correct ? 'Acertou!' : `Você marcou ${picked}. A correta é ${q.answer}.`}
                     </div>
                     {join ? (

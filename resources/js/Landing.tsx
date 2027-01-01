@@ -1,4 +1,4 @@
-import { Zete, StudyMate, Paw } from './Zete';
+import { Zete } from './Zete';
 import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import { notebooks, SubjectPicker } from './Brand';
@@ -25,9 +25,6 @@ function AnswerSheet({ index, answers, picked }: { index: number; answers: strin
                     ' de quatro questões respondidas.'
                 }
             >
-                <g transform="translate(116 6) scale(1.12)">
-                    <StudyMate mood={mood} />
-                </g>
                 <g transform="translate(62 182) scale(.83) rotate(-6 165 120)">
                     <rect x="18" y="21" width="325" height="233" rx="12" fill="#101329" opacity=".32" />
                     <rect
@@ -115,8 +112,9 @@ function AnswerSheet({ index, answers, picked }: { index: number; answers: strin
                         </g>
                     ))}
                 </g>
-                <Paw x={125} y={177} angle={-10} />
-                <Paw x={319} y={158} angle={-3} />
+                <foreignObject x="130" y="0" width="186" height="186" transform="rotate(-6 223 186)">
+                    <Zete mood={mood} />
+                </foreignObject>
                 <g transform="translate(427 124) rotate(12) scale(.92)">
                     <path d="M-9 9h28v218L5 275-9 227Z" fill="#111426" opacity=".25" transform="translate(6 3)" />
                     <path d="M-11 53H13V224L1 265-11 224Z" fill="#eef1f6" stroke="#10142b" strokeWidth="2.5" />
