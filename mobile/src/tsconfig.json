@@ -12,15 +12,5 @@
 
     "noEmit": true
   },
-  "include": [
-    "./**/*.ts",
-    "./**/*.tsx",
-    "../../resources/js/study.ts",
-    "../../resources/js/score.ts",
-    "../../resources/js/records.ts",
-    "../../resources/js/planner.ts",
-    "../../resources/js/filters.ts",
-    "../../resources/js/estimate.ts",
-    "../../resources/js/guide.ts"
-  ]
+  "include": ["./**/*.ts", "./**/*.tsx"]
 }

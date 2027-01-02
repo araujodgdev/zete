@@ -1,8 +1,8 @@
 import { memo, useCallback, useEffect, useState } from '@lynx-js/react';
 
-import { book, cards, items, result, type Card } from '../../resources/js/records.js';
-import type { Item } from '../../resources/js/score.js';
-import { exams } from '../../resources/js/study.js';
+import { book, cards, items, result, type Card } from './core/records.js';
+import type { Item } from './core/score.js';
+import { exams } from './core/study.js';
 import { areas, count, letters, points, shortDate } from './bank.js';
 import { useDesk } from './desk.js';
 import { Axis, Scale } from './Scale.js';

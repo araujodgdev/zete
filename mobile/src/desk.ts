@@ -2,8 +2,8 @@ import { createContext, useContext } from '@lynx-js/react';
 
 import type { Question, Store } from './bank.js';
 
-export type Look = { theme: 'system' | 'light' | 'dark'; color: string; still: boolean; warned: boolean };
-export const plainLook: Look = { theme: 'system', color: 'azul', still: false, warned: false };
+export type Look = { theme: 'system' | 'light' | 'dark'; color: string; still: boolean };
+export const plainLook: Look = { theme: 'system', color: 'azul', still: false };
 
 /** Screens that slide in from the right, can be swiped away, or rise over everything else. */
 export type Route =
@@ -19,12 +19,11 @@ export type Route =
   | { name: 'start'; year: number; day: number }
   | { name: 'deliver'; start: number }
   | { name: 'look' }
-  | { name: 'account'; path: string }
   | { name: 'pick'; title: string; options: string[]; value: string; none?: string; choose: (value: string) => void }
   | { name: 'date'; value: string; choose: (value: string) => void };
 
 const covers = ['drill', 'web'];
-const sheets = ['start', 'deliver', 'look', 'account', 'pick', 'date'];
+const sheets = ['start', 'deliver', 'look', 'pick', 'date'];
 export const kindOf = (route: Route) =>
   covers.includes(route.name) ? 'cover' : sheets.includes(route.name) ? 'sheet' : 'push';
 
@@ -43,8 +42,6 @@ export type Desk = {
   back: () => void;
   tab: (name: string) => void;
   practice: (title: string, pool: string[], first?: string) => void;
-  /** Opens the site, where the account and Claude live. */
-  online: (path: string) => void;
 };
 
 export const DeskContext = createContext<Desk>(null!);

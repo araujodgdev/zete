@@ -6,13 +6,6 @@ extension Study {
         TabView(selection: $page) {
             NavigationStack {
                 nativePage(home, title: "Hoje")
-                    .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            Button { page = 2 } label: {
-                                Image(systemName: "person.crop.circle").accessibilityLabel("Minha conta")
-                            }
-                        }
-                    }
                     .navigationDestination(isPresented: $showingTopics) {
                         nativePage(topics, title: subject)
                     }
@@ -21,12 +14,8 @@ extension Study {
 
             NavigationStack { nativePage(history, title: "Progresso") }
                 .tabItem { Label("Progresso", systemImage: "chart.bar.fill") }.tag(1)
-
-            NavigationStack { nativePage(account, title: "Minha conta") }
-                .tabItem { Label("Online", systemImage: "globe") }.tag(2)
         }
         .tint(accent)
-        .fullScreenCover(isPresented: $connected) { ConnectedStudy() }
         .sheet(isPresented: Binding(get: { index >= 0 }, set: { if !$0 { index = -1 } })) {
             NavigationStack {
                 if bank.indices.contains(index) {
@@ -106,16 +95,11 @@ struct TabSymbol: View {
                 p.addLine(to:CGPoint(x:13,y:20))
                 p.addLine(to:CGPoint(x:18,y:20))
                 p.addLine(to:CGPoint(x:18,y:8))
-            } else if number == 1 {
+            } else {
                 for x in 0..<3 {
                     p.move(to:CGPoint(x:CGFloat(5+x*6),y:20))
                     p.addLine(to:CGPoint(x:CGFloat(5+x*6),y:CGFloat(13-x*5)))
                 }
-            } else {
-                p.addEllipse(in:CGRect(x:2,y:2,width:18,height:18))
-                p.addEllipse(in:CGRect(x:7,y:2,width:8,height:18))
-                p.move(to:CGPoint(x:2,y:11))
-                p.addLine(to:CGPoint(x:20,y:11))
             }
         }.stroke(lineWidth:number == 1 ? 3.5 : 1.8).frame(width:22,height:22).allowsHitTesting(false)
     }

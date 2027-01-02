@@ -1,8 +1,8 @@
 import { useState } from '@lynx-js/react';
 
-import { agenda, completion, defaults, weekday, weekdays } from '../../resources/js/planner.js';
-import { cards, essays } from '../../resources/js/records.js';
-import { today } from '../../resources/js/study.js';
+import { agenda, completion, defaults, weekday, weekdays } from './core/planner.js';
+import { cards, essays } from './core/records.js';
+import { today } from './core/study.js';
 import { bySubject, colorOf, count, notebooks, questions, source } from './bank.js';
 import { useDesk } from './desk.js';
 import { Icon } from './Icon.js';

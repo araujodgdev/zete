@@ -1,6 +1,6 @@
 import { useState } from '@lynx-js/react';
 
-import { matches, noFilters, type Filters } from '../../resources/js/filters.js';
+import { matches, noFilters, type Filters } from './core/filters.js';
 import { count, notebooks, questions, source, topics } from './bank.js';
 import { useDesk } from './desk.js';
 import { isRight } from './study.js';

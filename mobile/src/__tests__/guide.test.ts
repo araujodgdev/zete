@@ -1,7 +1,7 @@
 import { expect, test } from '@rstest/core';
 
-import { guided } from '../../../resources/js/guide';
-import { defaults } from '../../../resources/js/planner';
+import { guided } from '../core/guide';
+import { defaults } from '../core/planner';
 
 test.each([
   ['Química e física', ['Química', 'Física']],

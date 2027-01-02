@@ -2,7 +2,7 @@ import { day, questions, type Question, type Store } from './bank.js';
 
 export type Drill = { title: string; pool: string[]; id: string; right: number; total: number };
 
-/** The same record the site keeps for each question, so the two histories can be merged later. */
+/** The first choice feeds the score estimate, and the last one decides what comes back as review. */
 export function record(data: Store, q: Question, choice: string, at: number) {
   const old = data[q.id];
   return {

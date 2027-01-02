@@ -2,7 +2,7 @@ import exams from '../data/exams.json' with { type: 'json' };
 import scores from '../data/scores.json' with { type: 'json' };
 import questions from '../data/questions.json' with { type: 'json' };
 import topics from '../data/topics.json' with { type: 'json' };
-import { score } from '../resources/js/score.ts';
+import { score } from '../mobile/src/core/score.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 let max = 0,
@@ -30,6 +30,6 @@ for (const q of questions) {
         exams.find((e) => e.year === year && e.area === topic.area).items.find((i) => i.number === n).answer,
     );
     assert.equal(q.options.length, 5);
-    for (const b of [...q.body, ...q.options]) if (b.src) assert.ok(fs.statSync('public/figuras/' + b.src).size);
+    for (const b of [...q.body, ...q.options]) if (b.src) assert.ok(fs.statSync('data/figuras/' + b.src).size);
 }
 console.log({ count, max });

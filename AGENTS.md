@@ -1,49 +1,32 @@
-# Laravel for Go Application
+# zete
 
-This is a full-stack Laravel for Go application with an Inertia + React + TypeScript + Tailwind frontend.
+A native study app for the Enem. There is no website, account or server: do not add one. The only web page is `landing/`, which presents the app and explains how to install it.
 
-## Project Layout
+## Layout
 
-- `bootstrap/app.go` — Application options (`bootstrap.Options()`), routes, middleware, database drivers, migrations, seeders, commands, schedule, listeners, jobs, and services.
-- `routes/` — Route definitions (`web.go`, `api.go`, `channels.go`).
-- `handlers/` — Request handler packages organized by resource.
-- `models/` — Database models (and `CurrentUser`).
-- `services/` — Application services built in `services.New` and accessed via `services.From(ctx)`.
-- `commands/` — Console commands and scheduled tasks.
-- `jobs/` — Queued jobs.
-- `events/` & `listeners/` — Application events and listeners.
-- `database/` — Migrations, seeders, and factories.
-- `resources/js/pages/` — Inertia React page components.
-- `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
+- `mobile/` — The app, in ReactLynx and TypeScript. Read `mobile/AGENTS.md` before changing it.
+  - `src/core/` — Logic with no interface: questions, TRI score, exam records, study plan, filters.
+  - `src/` — Screens and components. `src/__tests__/` — Tests.
+  - `art/` — Originals that `generate_assets.py` turns into `src/assets/`.
+- `ios/` — A smaller SwiftUI app with offline practice. `generate_bank.py` writes `Bank.swift` from `data/`.
+- `data/` — Questions, figures, exams and reference scores shared by both apps.
+- `landing/` — Static HTML page, no build step.
+- `tests/` — Data and score checks.
 
 ## Commands
 
-- Run tests: `go test ./...` (filter by name, e.g. `go test ./tests/feature -run Posts`)
-- Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `go run . <command>` if the `laravel` CLI is not installed
-- Vet Go: `go vet ./...`
-- Format Go: `gofmt -w .`
-- Typecheck frontend: `npm run types:check`
-- Lint/format frontend: `npm run check` / `npm run check:fix`
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+- Score check: `node tests/score.mjs`
+- App tests: `cd mobile && npm test`
+- App types: `cd mobile && npx tsc -p src --noEmit`
+- App build: `cd mobile && npm run build`
+- Publish app, figures and landing page: `sh publish.sh` (only when asked)
+- The SwiftUI app builds and is tested on GitHub Actions when `ios/` changes.
 
 ## Conventions
 
-- Check the installed framework docs first. Never guess Laravel for Go APIs from Laravel PHP or other Go frameworks—use the `writing-laravel-go-apps` skill to locate and read the exact Markdown docs for the installed `go.laravel.com` version.
-- Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's authorization policy alongside the model (or in `policies/` if the project uses one), and group small sets of events or listeners together rather than splitting every type into its own file.
-- Keep handlers lean and resource-oriented, using standard CRUD actions (`Index`, `Show`, `Create`, `Store`, `Edit`, `Update`, `Destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler package rather than adding custom verb functions to an existing resource.
-- Write expressive, direct, idiomatic Go. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
-- Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`client.Get`, `client.Post`, etc.) with subsystem fakes (`queuetest.New`, `mailtest.New`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
-
-## Skills
-
-Load the relevant skill under `.agents/skills/` when working on these areas:
-
-- `writing-laravel-go-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Go style.
-- `database-and-models` — Models, queries, relationships, forward-only migrations, schema builder, and factories.
-- `validation-and-input` — Typed request bodies (`r.Validate`), query structs (`r.Query`), `validation.For` rules, and custom rules.
-- `auth-and-authorization` — Session/request authentication, two-factor authentication, personal access tokens, password confirmation, `models.CurrentUser`, `auth.Ability` policies, and permission checks.
-- `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
-- `ai-sdk` — AI agents, tools, structured output, streaming chat, conversations, embeddings, media generation, classification, and AI fakes.
-- `testing-laravel-go-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
-- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
-- `upgrading-laravel-go` — Upgrading `go.laravel.com` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
+- Interface text is Brazilian Portuguese. Code and commit messages are English.
+- Match the files around the one you change: 2-space indentation, single quotes, lines up to 120 columns.
+- Write direct code without speculative abstractions. Comment only a non-obvious *why*.
+- The Lynx engine has no `String.normalize` and no Portuguese `Intl` formats.
+- Figures load from GitHub Pages, so a new figure must be published before the app that uses it.
+- Never commit `.env` or credentials.

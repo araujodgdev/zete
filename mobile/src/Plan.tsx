@@ -1,7 +1,7 @@
 import { useEffect, useState } from '@lynx-js/react';
 
-import { guided, hints } from '../../resources/js/guide.js';
-import { agenda, completion, defaults, levels, monday, subjects, valid, weekdays, type Plan } from '../../resources/js/planner.js';
+import { guided, hints } from './core/guide.js';
+import { agenda, completion, defaults, levels, monday, subjects, valid, weekdays, type Plan } from './core/planner.js';
 import { count, day, dayMonth, questions, type Store } from './bank.js';
 import { useDesk } from './desk.js';
 import { Icon } from './Icon.js';
@@ -266,9 +266,9 @@ export function PlanForm() {
   );
 }
 
-/** The same guided interview as the site's. Free conversation with Claude needs the account, so it opens there. */
+/** A guided interview that fills in the plan. It runs on the phone, without a server. */
 export function PlanChat() {
-  const { data, save, swap, back, online } = useDesk();
+  const { data, save, swap, back } = useDesk();
   const apply = useApply();
   const keyboard = useKeyboard();
   const clear = useClear();
@@ -350,9 +350,6 @@ export function PlanChat() {
         <view className="links">
           <Tap label="Preencher sem conversar" className="link" onTap={() => swap({ name: 'planForm' })}>
             <text className="link-text">Preencher sem conversar</text>
-          </Tap>
-          <Tap label="Usar o Claude no site" className="link" onTap={() => online('#plano')}>
-            <text className="link-text">Usar o Claude no site</text>
           </Tap>
         </view>
         <view id="latest" className="anchor" />

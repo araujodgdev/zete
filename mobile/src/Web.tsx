@@ -3,7 +3,7 @@ import { useEffect, useState } from '@lynx-js/react';
 import { useDesk } from './desk.js';
 import { insets, Tap } from './ui.js';
 
-/** A page from the web inside the app: the account on the site, or an exam booklet. */
+/** An exam booklet from Inep, shown inside the app. */
 export function Web({ title, url }: { title: string; url: string }) {
   const { back } = useDesk();
   const { top, bottom } = insets();

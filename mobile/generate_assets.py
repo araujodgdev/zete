@@ -9,7 +9,7 @@ SCALE = 8
 
 
 def jaguar(name):
-    image = Image.open(base.parent / "public" / "zete" / f"{name}.png").convert("RGBA")
+    image = Image.open(base / "art" / f"{name}.png").convert("RGBA")
     image.quantize(64).save(out / f"{name}.png", optimize=True)
     pixels = image.load()
     for y in range(image.height):
@@ -184,8 +184,8 @@ def sprite():
 
 
 def celebration():
-    """The site's 16 frames, small enough to travel inside the bundle."""
-    image = Image.open(base.parent / "public" / "zete" / "sheet.png").convert("RGBA").resize((720, 720), Image.LANCZOS)
+    """The celebration's 16 frames, small enough to travel inside the bundle."""
+    image = Image.open(base / "art" / "sheet.png").convert("RGBA").resize((720, 720), Image.LANCZOS)
     image.quantize(48).save(out / "cheer.png", optimize=True)
     pixels = image.load()
     for y in range(image.height):

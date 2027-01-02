@@ -64,7 +64,7 @@ type QuestionProps = { id: string; turn: boolean; count: (choice: string) => voi
 
 /** Mounted once per question, so the chosen letter and scroll position start fresh. */
 function Question({ id, turn, count: tally, next }: QuestionProps) {
-  const { data, save, answer, open, online } = useDesk();
+  const { data, save, answer, open } = useDesk();
   const q = byId.get(id)!;
   const [previous] = useState<string | undefined>(data[id]?.choice);
   // Kept from the first render: changing it after the answer would replay the entrance.
@@ -144,8 +144,8 @@ function Question({ id, turn, count: tally, next }: QuestionProps) {
           )}
           {done && (
             <view className="group spaced">
-              <Row first icon="sparkle" title="Explicar com o Claude" note="No site" onTap={() => online(`#treino/${id}`)} />
               <Row
+                first
                 icon="document"
                 title="Abrir o caderno em PDF"
                 onTap={() => open({ name: 'web', title: `Enem ${q.year}`, url: q.url })}

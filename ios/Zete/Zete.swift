@@ -32,7 +32,6 @@ let night = Color(red: 0.08, green: 0.10, blue: 0.18)
 let mint = Color(red: 0, green: 0.44, blue: 0.31)
 let redInk = Color(red: 0.76, green: 0.18, blue: 0.16)
 
-let address = "https://gabarita-enem-2027.duskycinch128.chatgpt.site/"
 let swatches = [blue, Color(red:0.62,green:0.37,blue:0.02),Color(red:0.70,green:0.13,blue:0.39),mint]
 let symbols = ["π","λ","H₂","DNA"]
 let mist = Color(red:0.94,green:0.95,blue:0.98)
@@ -47,7 +46,6 @@ struct Study: View {
     @State var pick = -1
     @State var checked = false
     @State var review = false
-    @State var connected = false
     @State var answers = loadAnswers()
     @Environment(\.colorScheme) private var scheme
     var dark: Bool { scheme == .dark }
@@ -95,18 +93,15 @@ struct Study: View {
                             HStack {
                                 Text("zete").font(.system(size:34,weight:.black,design:.rounded)).italic()
                                 Spacer()
-                                Button("Minha conta") { page = 2 }.font(.subheadline).bold().foregroundColor(accent)
                             }
                             if page == 0 { home }
                             if page == 1 { history }
-                            if page == 2 { account }
                             if page == 3 { topics }
                         }.padding(20).frame(maxWidth:620)
                     }.id(page)
                     HStack(spacing:4) {
                         tab("Hoje",0)
                         tab("Progresso",1)
-                        tab("Online",2)
                     }.padding(5).background(paper.opacity(0.94)).cornerRadius(36)
                     .shadow(color: night.opacity(0.16), radius: 14, x: 0, y: 4)
                     .padding(.horizontal,16).padding(.bottom,8)
@@ -156,7 +151,7 @@ struct Study: View {
             HStack {
                 Text("Treinar por matéria").font(.headline)
                 Spacer()
-                Text("Offline").font(.caption).foregroundColor(muted)
+                Text("\(bank.count) questões").font(.caption).foregroundColor(muted)
             }
             VStack(spacing:0) {
                 ForEach(0..<4,id:\.self) { i in
@@ -245,7 +240,7 @@ struct Study: View {
             Text("Progresso").font(.title).bold()
             #endif
             VStack(alignment:.leading,spacing:10) {
-                Text("Treino offline").font(.headline)
+                Text("Seu treino").font(.headline)
                 Text("\(done) de \(bank.count) questões").font(.title2).bold()
                 Text("\(done - misses.count) acertos na última tentativa").foregroundColor(muted)
             }.frame(maxWidth:.infinity,alignment:.leading).padding(20).background(card).cornerRadius(20)
@@ -270,34 +265,6 @@ struct Study: View {
                 }
             }
         }
-    }
-    var account: some View {
-        VStack(alignment:.leading,spacing:20) {
-            #if !os(iOS)
-            Text("Minha conta").font(.title).bold()
-            #endif
-            HStack {
-                Text("Continue seus estudos no zete").font(.title2).bold()
-                Spacer()
-                Jaguar(width:94)
-            }.padding(18).background(card).cornerRadius(20)
-            Text("Entre com a mesma conta do site para acessar seu plano e seu histórico.")
-            onlineButton
-            Text("No modo online").font(.headline)
-            Text("247 questões com figuras e explicações do Claude")
-            Divider()
-            Text("Provas do Inep, cronômetro e nota estimada")
-            Divider()
-            Text("Redação por foto ou texto e plano personalizado")
-            Text("As respostas do treino offline ficam separadas da conta.").font(.footnote).foregroundColor(muted)
-        }
-    }
-    var onlineButton: some View {
-        #if os(iOS)
-        Button { connected = true } label: { actionLabel("Abrir zete online") }.primaryAction(accent)
-        #else
-        Text("Na prévia do Cloud, o treino vale para esta sessão. Para entrar, use o link do site na conversa.").font(.subheadline).foregroundColor(muted)
-        #endif
     }
     func actionLabel(_ text:String) -> some View {
         #if os(iOS)

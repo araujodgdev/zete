@@ -1,6 +1,6 @@
 import { useState } from '@lynx-js/react';
 
-import { essays } from '../../resources/js/records.js';
+import { essays } from './core/records.js';
 import { count, shortDate } from './bank.js';
 import { useDesk } from './desk.js';
 import { Bar, Field, Row, Screen, Segmented, Solid } from './ui.js';
@@ -16,7 +16,7 @@ const steps = ['0', '40', '80', '120', '160', '200'];
 const blank = () => skills.map(() => '');
 
 export function Essay() {
-  const { data, save, open, online } = useDesk();
+  const { data, save, open } = useDesk();
   const [grades, mark] = useState(blank);
   const [message, tell] = useState('');
   const [sheet, renew] = useState(0);
@@ -50,15 +50,6 @@ export function Essay() {
           <text className="label">{count(words, 'palavra', 'palavras')}</text>
         </view>
         <Field id="essay" lines="long" placeholder="Escreva ou cole sua redação" value={body} change={(text) => write('body', text)} />
-      </view>
-      <view className="group spaced">
-        <Row
-          first
-          icon="sparkle"
-          title="Corrigir com o Claude"
-          note="No site, com texto ou foto da folha"
-          onTap={() => online('#redacao')}
-        />
       </view>
 
       <view className="section-row">

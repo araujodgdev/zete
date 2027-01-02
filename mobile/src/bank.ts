@@ -1,11 +1,11 @@
-import { questions, type Q } from '../../resources/js/study.js';
+import { questions, type Q } from './core/study.js';
 import biologia from './assets/biologia.png';
 import fisica from './assets/fisica.png';
 import matematica from './assets/matematica.png';
 import quimica from './assets/quimica.png';
 
-export { areas, count, courses, day, letters, questions, shortDate, topics } from '../../resources/js/study.js';
-export type { Store } from '../../resources/js/study.js';
+export { areas, count, courses, day, letters, questions, shortDate, topics } from './core/study.js';
+export type { Store } from './core/study.js';
 export type Question = Q;
 
 export type Block = {
@@ -27,7 +27,6 @@ export const notebooks = [
   { subject: 'Biologia', color: 'verde', icon: biologia },
 ];
 
-export const site = 'https://gabarita-enem-2027.duskycinch128.chatgpt.site/';
 export const byId = new Map(questions.map((q) => [q.id, q]));
 export const bySubject = (subject: string) => questions.filter((q) => q.subject === subject);
 export const colorOf = (subject: string) => notebooks.find((n) => n.subject === subject)?.color ?? 'cinza';

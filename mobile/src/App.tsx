@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
 import './App.css';
-import { site, type Question, type Store } from './bank.js';
+import type { Question, Store } from './bank.js';
 import { DeskContext, kindOf, plainLook, type Desk, type Look, type Route } from './desk.js';
 import { Essay, PastEssay } from './Essay.js';
 import { AnswerSheet, Deliver, Exams, Start } from './Exams.js';
@@ -13,7 +13,7 @@ import { Overview, PlanChat, PlanForm } from './Plan.js';
 import { Practice } from './Practice.js';
 import { Misses, Progress } from './Progress.js';
 import { Training } from './Question.js';
-import { AccountNote, DatePick, LookSettings, Pick, titleOf } from './sheets.js';
+import { DatePick, LookSettings, Pick, titleOf } from './sheets.js';
 import { canSave, read, write } from './storage.js';
 import { record } from './study.js';
 import { insets, Tap } from './ui.js';
@@ -58,8 +58,6 @@ function content(route: Route) {
       return <Deliver start={route.start} />;
     case 'look':
       return <LookSettings />;
-    case 'account':
-      return <AccountNote path={route.path} />;
     case 'pick':
       return <Pick {...route} />;
     case 'date':
@@ -139,8 +137,6 @@ export function App() {
     tab: show,
     answer: (q: Question, choice: string) => setData((d) => ({ ...d, [q.id]: record(d, q, choice, Date.now()) })),
     practice: (title, pool, first) => open({ name: 'drill', title, pool, first }),
-    online: (path) =>
-      look.warned ? open({ name: 'web', title: 'Minha conta', url: site + path }) : open({ name: 'account', path }),
   };
 
   /** A screen shifts left while another one pushes in over it. */

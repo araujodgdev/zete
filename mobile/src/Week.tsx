@@ -1,4 +1,4 @@
-import { monday, weekday, weekdays, type Task } from '../../resources/js/planner.js';
+import { monday, weekday, weekdays, type Task } from './core/planner.js';
 import { colorOf, day, questions } from './bank.js';
 import { useDesk } from './desk.js';
 import { Icon } from './Icon.js';

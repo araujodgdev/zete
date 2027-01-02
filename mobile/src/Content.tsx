@@ -1,7 +1,7 @@
 import type { Block } from './bank.js';
 import { plain, rich } from './rich.js';
 
-const figures = 'https://gabarita-enem-2027.duskycinch128.chatgpt.site/figuras/';
+const figures = 'https://araujodgdev.github.io/zete/figuras/';
 
 export function Rich({ text, className }: { text?: string; className: string }) {
   return (

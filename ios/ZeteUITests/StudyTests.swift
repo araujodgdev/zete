@@ -37,31 +37,18 @@ final class StudyTests: XCTestCase {
         capture("5-assuntos")
     }
 
-    func testOnlineAccount() {
-        find(app.tabBars.buttons["Online"]).tap()
-        capture("6-conta")
-        find(app.buttons["Abrir zete online"]).tap()
-        find(app.navigationBars["zete online"])
-        // The site is outside this repository, so a network failure is captured but does not fail the build.
-        _ = app.webViews.staticTexts.firstMatch.waitForExistence(timeout: 30)
-        capture("7-online")
-    }
-
     // Needs a simulator already in dark mode: setting XCUIDevice.appearance has no effect on iOS 26.5.
     func testDarkAppearance() {
         find(app.buttons["Resolver questão"])
-        capture("8-hoje-escuro")
+        capture("6-hoje-escuro")
         XCTAssertLessThan(brightness(), 0.5, "Ative o modo escuro no simulador antes deste teste")
         app.buttons["Resolver questão"].tap()
         find(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'A, '")).firstMatch).tap()
         find(app.buttons["Conferir resposta"])
-        capture("9-questao-escuro")
+        capture("7-questao-escuro")
         app.buttons["Fechar questão"].tap()
         find(app.tabBars.buttons["Progresso"]).tap()
-        capture("10-progresso-escuro")
-        find(app.tabBars.buttons["Online"]).tap()
-        find(app.buttons["Abrir zete online"])
-        capture("11-conta-escuro")
+        capture("8-progresso-escuro")
     }
 
     @discardableResult

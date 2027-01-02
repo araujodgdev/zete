@@ -1,7 +1,7 @@
 import { useState } from '@lynx-js/react';
 
-import { estimates, keys, mistakes, type Estimate } from '../../resources/js/estimate.js';
-import { book, cards, result } from '../../resources/js/records.js';
+import { estimates, keys, mistakes, type Estimate } from './core/estimate.js';
+import { book, cards, result } from './core/records.js';
 import { areas, colorOf, count, courses, points, questions, shortDate, source } from './bank.js';
 import { useDesk } from './desk.js';
 import { Axis, Scale } from './Scale.js';

@@ -1,7 +1,7 @@
 import { useState } from '@lynx-js/react';
 
-import { today } from '../../resources/js/study.js';
-import { notebooks, site } from './bank.js';
+import { today } from './core/study.js';
+import { notebooks } from './bank.js';
 import { useDesk, type Route } from './desk.js';
 import { Icon } from './Icon.js';
 import { longDate } from './Plan.js';
@@ -18,8 +18,6 @@ export function titleOf(route: Route) {
       return 'Entregar a prova?';
     case 'look':
       return 'Preferências';
-    case 'account':
-      return 'Minha conta';
     case 'pick':
       return route.title;
     default:
@@ -28,7 +26,7 @@ export function titleOf(route: Route) {
 }
 
 export function LookSettings() {
-  const { look, restyle, online } = useDesk();
+  const { look, restyle } = useDesk();
   return (
     <>
       <text className="label">Aparência</text>
@@ -63,34 +61,8 @@ export function LookSettings() {
           <text className="row-title">Reduzir animações</text>
           <Switch on={look.still} />
         </Tap>
-        <Row icon="person" title="Minha conta e Claude" note="Abre o site do zete" onTap={() => online('')} />
       </view>
-      <text className="footnote">O treino deste aplicativo fica no aparelho, separado do histórico da sua conta.</text>
-    </>
-  );
-}
-
-/** Shown once: the host app belongs to someone else, and the reader should know before typing a password. */
-export function AccountNote({ path }: { path: string }) {
-  const { restyle, swap } = useDesk();
-  return (
-    <>
-      <text className="body">
-        A conta e o Claude ficam no site do zete, que abre aqui dentro. Este teste roda em um aplicativo de outra equipe, o
-        Lynx Go. Entre com uma senha que você não usa em outros lugares.
-      </text>
-      <text className="footnote flush">
-        O que você responde aqui não aparece na conta, e o que faz na conta não aparece aqui.
-      </text>
-      <view className="stack">
-        <Solid
-          label="Abrir o site"
-          onTap={() => {
-            restyle({ warned: true });
-            swap({ name: 'web', title: 'Minha conta', url: site + path });
-          }}
-        />
-      </view>
+      <text className="footnote">Suas respostas ficam só neste aparelho. Não existe conta nem senha.</text>
     </>
   );
 }

@@ -1,21 +1,16 @@
-## ReactLynx project
+# App do zete
 
-This is a ReactLynx project bootstrapped with `@lynx-js/create-lynx`.
+Feito em [Lynx](https://lynxjs.org). O código da interface fica em `src/` e a lógica sem interface, em `src/core/`. As questões e provas vêm de `../data` e entram no pacote. As figuras são baixadas do GitHub Pages.
 
-## Getting Started
-
-First, install the dependencies:
-
-```bash
-pnpm install
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
 ```
 
-Then, run the development server:
+`npm run dev` mostra um QR code para abrir no Lynx Go, com o iPhone na mesma rede do computador. `npm run build` gera `dist/main.lynx.bundle`. Para publicar, veja o [README da raiz](../README.md#publicar).
 
-```bash
-pnpm run dev
-```
+As respostas ficam no aparelho, no armazenamento que o aplicativo hospedeiro oferece. Se ele não oferecer nenhum, o app avisa em Progresso.
 
-Scan the QRCode in the terminal with your LynxExplorer App to see the result.
-
-You can start editing the page by modifying the `App` component under `src/`. The page auto-updates as you edit the file.
+Para refazer os ícones e as onças de `src/assets/` a partir de `art/`, rode `python generate_assets.py` com o Pillow instalado.

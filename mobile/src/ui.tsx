@@ -1,7 +1,7 @@
 import { useEffect, useMainThreadRef, useState, type ReactNode } from '@lynx-js/react';
 import type { MainThread, ScrollEvent } from '@lynx-js/types';
 
-import atlas from '../../public/zete/atlas.json';
+import atlas from '../art/atlas.json';
 import cheerNight from './assets/cheer-night.png';
 import cheer from './assets/cheer.png';
 import curiousNight from './assets/curious-night.png';
@@ -85,7 +85,7 @@ export function Jaguar({ mood, night, className = '' }: JaguarProps) {
   );
 }
 
-/** The site's celebration, frame by frame. */
+/** The celebration, frame by frame. */
 export function Cheer({ size }: { size: number }) {
   const { night, look } = useDesk();
   const [frame, setFrame] = useState(look.still ? frames.length - 1 : 0);

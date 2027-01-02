@@ -47,8 +47,6 @@
     CURRENT_PROJECT_VERSION = 1;
     GENERATE_INFOPLIST_FILE = YES;
     INFOPLIST_KEY_CFBundleDisplayName = zete;
-    INFOPLIST_KEY_NSCameraUsageDescription = "Fotografe a redação para pedir uma correção.";
-    INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Selecione uma foto da redação para pedir uma correção.";
     INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
     INFOPLIST_KEY_UILaunchScreen_Generation = YES;
     INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -65,8 +63,6 @@
     CURRENT_PROJECT_VERSION = 1;
     GENERATE_INFOPLIST_FILE = YES;
     INFOPLIST_KEY_CFBundleDisplayName = zete;
-    INFOPLIST_KEY_NSCameraUsageDescription = "Fotografe a redação para pedir uma correção.";
-    INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Selecione uma foto da redação para pedir uma correção.";
     INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
     INFOPLIST_KEY_UILaunchScreen_Generation = YES;
     INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
