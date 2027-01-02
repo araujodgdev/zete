@@ -1,0 +1,26 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+
+    "jsx": "react-jsx",
+    "jsxImportSource": "@lynx-js/react",
+    "types": ["@rsbuild/core/types"],
+
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+
+    "noEmit": true
+  },
+  "include": [
+    "./**/*.ts",
+    "./**/*.tsx",
+    "../../resources/js/study.ts",
+    "../../resources/js/score.ts",
+    "../../resources/js/records.ts",
+    "../../resources/js/planner.ts",
+    "../../resources/js/filters.ts",
+    "../../resources/js/estimate.ts",
+    "../../resources/js/guide.ts"
+  ]
+}
