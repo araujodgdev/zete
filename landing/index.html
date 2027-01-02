@@ -2,432 +2,280 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>zete, o app para treinar para o Enem</title>
+    <title>zete: questões reais do Enem e nota pela TRI</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="O zete é só app: questões do Enem, provas com cartão-resposta e nota estimada, no seu iPhone." />
-    <meta name="theme-color" content="#0f22a8" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Resolva 247 questões reais do Enem e 24 provas completas do Inep. Acompanhe sua nota estimada pela TRI e revise o que errar, de graça." />
+    <meta name="theme-color" content="#ffc72c" />
     <link rel="canonical" href="https://araujodgdev.github.io/zete/" />
     <link rel="icon" href="icone.png" />
     <link rel="apple-touch-icon" href="icone.png" />
-    <meta property="og:title" content="O zete é só app" />
-    <meta property="og:description" content="Questões do Enem, provas com cartão-resposta e nota estimada, no seu iPhone." />
-    <meta property="og:image" content="https://araujodgdev.github.io/zete/icone.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="zete: questões reais do Enem e nota pela TRI" />
+    <meta property="og:description" content="Resolva 247 questões reais do Enem e 24 provas completas do Inep. Acompanhe sua nota estimada pela TRI e revise o que errar, de graça." />
+    <meta property="og:image" content="https://araujodgdev.github.io/zete/capa.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:url" content="https://araujodgdev.github.io/zete/" />
-    <link rel="preload" href="schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
-    <style>
-      @font-face {
-        font-family: 'Schibsted Grotesk';
-        font-weight: 400 900;
-        font-display: swap;
-        src: url('schibsted-grotesk.woff2') format('woff2');
-      }
-      :root {
-        --blue: #0f22a8;
-        --paper: light-dark(#ffffff, #0d1124);
-        --wash: light-dark(#f1f3fa, #171c35);
-        --ink: light-dark(#0e1233, #eef0fb);
-        --muted: light-dark(#555c7d, #a6adcd);
-        --line: light-dark(#dfe2ee, #2a3157);
-        --accent: light-dark(#0f22a8, #a3b4ff);
-        --on-accent: light-dark(#ffffff, #0b1030);
-        --gutter: clamp(20px, 5vw, 56px);
-        color-scheme: light dark;
-      }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-      }
-      html {
-        background: var(--paper);
-        color: var(--ink);
-        font: 400 1.0625rem/1.5 'Schibsted Grotesk', system-ui, sans-serif;
-        -webkit-text-size-adjust: 100%;
-        scroll-behavior: smooth;
-      }
-      .wrap {
-        width: min(1120px, 100% - 2 * var(--gutter));
-        margin-inline: auto;
-      }
-      h1,
-      h2,
-      h3 {
-        line-height: 1.1;
-        letter-spacing: -0.025em;
-        text-wrap: balance;
-      }
-      h2 {
-        font-size: clamp(1.8rem, 1.3rem + 2vw, 2.7rem);
-      }
-      h3 {
-        font-size: 1.25rem;
-      }
-      p {
-        text-wrap: pretty;
-      }
-      a {
-        color: inherit;
-      }
-      :focus-visible {
-        outline: 3px solid currentColor;
-        outline-offset: 3px;
-      }
-      .button {
-        display: inline-flex;
-        align-items: center;
-        min-height: 52px;
-        padding: 12px 26px;
-        border: 0;
-        border-radius: 999px;
-        background: var(--accent);
-        color: var(--on-accent);
-        font: inherit;
-        font-weight: 700;
-        text-decoration: none;
-        cursor: pointer;
-      }
-
-      .hero {
-        overflow: clip;
-        background: var(--blue);
-        color: #fff;
-      }
-      .hero .wrap {
-        display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-        gap: 40px clamp(32px, 6vw, 88px);
-      }
-      .pitch {
-        align-self: center;
-        padding-block: 72px;
-      }
-      h1 {
-        font-size: clamp(3rem, 1.4rem + 7vw, 6.4rem);
-        font-weight: 800;
-        line-height: 0.95;
-        letter-spacing: -0.045em;
-      }
-      .pitch p {
-        max-width: 34ch;
-        margin-top: 26px;
-        font-size: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
-        color: #d5dbff;
-      }
-      .pitch strong {
-        color: #fff;
-      }
-      .pitch .button {
-        margin-top: 34px;
-        background: #fff;
-        color: var(--blue);
-      }
-
-      .phone {
-        overflow: clip;
-        border: 9px solid #0a0e26;
-        border-radius: 46px;
-        background: #f2f2f7;
-      }
-      .phone img {
-        display: block;
-        width: 100%;
-        height: auto;
-      }
-      .stage {
-        position: relative;
-        align-self: end;
-        justify-self: center;
-        width: min(330px, 100%);
-        height: 600px;
-        margin-top: 130px;
-      }
-      .stage .phone {
-        border-bottom: 0;
-        border-radius: 46px 46px 0 0;
-        height: 100%;
-      }
-      .cat {
-        position: absolute;
-        right: 26px;
-        bottom: calc(100% - 15px);
-        width: 150px;
-        height: auto;
-      }
-
-      .inside {
-        padding-block: clamp(72px, 10vw, 128px);
-      }
-      .screens {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 48px clamp(24px, 4vw, 56px);
-        margin: 44px 0 0;
-        padding: 0;
-        list-style: none;
-      }
-      .screens .phone {
-        height: 440px;
-        border-color: light-dark(#0e1233, #2a3157);
-        border-bottom: 0;
-        border-radius: 40px 40px 0 0;
-        border-width: 7px;
-        mask: linear-gradient(#000 78%, transparent);
-      }
-      .screens h3 {
-        margin-top: 20px;
-      }
-      .screens p {
-        margin-top: 8px;
-        color: var(--muted);
-      }
-
-      .install {
-        background: var(--wash);
-        padding-block: clamp(72px, 10vw, 120px);
-        scroll-margin-top: 0;
-      }
-      .install .lead {
-        max-width: 58ch;
-        margin-top: 16px;
-        color: var(--muted);
-      }
-      .steps {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 48px clamp(32px, 6vw, 88px);
-        margin: 48px 0 0;
-        padding: 0;
-        list-style: none;
-      }
-      .steps > li {
-        border-top: 3px solid var(--accent);
-        padding-top: 22px;
-      }
-      .steps p {
-        margin-top: 10px;
-      }
-      .steps .button {
-        margin-top: 22px;
-      }
-      .qr {
-        display: block;
-        width: 200px;
-        height: 200px;
-        margin-top: 22px;
-        border-radius: 16px;
-        image-rendering: pixelated;
-      }
-      .address {
-        display: block;
-        margin-top: 10px;
-        font: 0.9rem/1.5 ui-monospace, 'SF Mono', Consolas, monospace;
-        overflow-wrap: anywhere;
-        color: var(--muted);
-      }
-      .copy {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0 16px;
-      }
-      .copy [role='status'] {
-        margin-top: 22px;
-        font-weight: 700;
-        color: var(--accent);
-      }
-
-      footer {
-        padding-block: 44px calc(44px + env(safe-area-inset-bottom));
-        font-size: 0.94rem;
-        color: var(--muted);
-      }
-      footer .wrap {
-        display: flex;
-        align-items: center;
-        gap: 28px;
-      }
-      footer img {
-        flex: none;
-        width: 104px;
-        height: auto;
-      }
-      @media (prefers-color-scheme: dark) {
-        footer img {
-          display: none;
-        }
-      }
-
-      @media (max-width: 800px) {
-        .hero .wrap,
-        .steps {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        .pitch {
-          padding-block: 64px 0;
-        }
-        .stage {
-          width: min(300px, 86%);
-          height: 430px;
-          margin-top: 96px;
-        }
-        .cat {
-          width: 128px;
-          bottom: calc(100% - 13px);
-        }
-        .screens {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 56px;
-        }
-        .screens .phone {
-          width: min(330px, 100%);
-          height: 400px;
-        }
-        footer .wrap {
-          flex-direction: column;
-          align-items: start;
-        }
-      }
-      /* A phone cannot scan its own screen, so there the link comes alone. */
-      @media (hover: none) and (max-width: 800px) {
-        .scan {
-          display: none;
-        }
-      }
-      @media (hover: hover), (min-width: 801px) {
-        .paste {
-          display: none;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        html {
-          scroll-behavior: auto;
-        }
-      }
-    </style>
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="gabarito.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="estilo.css" />
   </head>
   <body>
-    <main>
-      <section class="hero">
-        <div class="wrap">
-          <div class="pitch">
-            <h1>O zete é só app</h1>
-            <p>
-              Questões do Enem, provas com cartão-resposta e nota estimada, no seu iPhone.
-              <strong>Não existe versão para navegador.</strong>
-            </p>
-            <a class="button" href="#instalar">Instalar no iPhone</a>
-          </div>
-          <div class="stage">
-            <img class="cat" src="onca.webp" width="256" height="256" alt="" />
-            <div class="phone">
-              <img
-                src="hoje.webp"
-                width="487"
-                height="1055"
-                fetchpriority="high"
-                alt="Tela Hoje do app, com a próxima questão, os erros para revisar e o plano da semana"
-              />
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="flor" viewBox="0 0 40 40">
+        <path
+          fill="currentColor"
+          d="M20 2.5a7.6 7.6 0 0 1 7.5 6.3 7.6 7.6 0 0 1 9.1 10.7 7.6 7.6 0 0 1-3.5 12.9 7.6 7.6 0 0 1-13.1 3.4 7.6 7.6 0 0 1-13.1-3.4A7.6 7.6 0 0 1 3.4 19.5 7.6 7.6 0 0 1 12.5 8.8 7.6 7.6 0 0 1 20 2.5Z"
+        />
+        <circle cx="20" cy="20" r="5.6" fill="var(--miolo, #001391)" />
+      </symbol>
+    </svg>
+
+    <div class="hero">
+      <header class="wrap topo">
+        <a href="./" aria-label="zete, início"><img src="logo.svg" width="127" height="46" alt="zete" /></a>
+        <nav aria-label="Seções">
+          <a href="#nota">Simular TRI</a>
+          <a href="#app">O app</a>
+          <a href="#perguntas">Dúvidas</a>
+        </nav>
+        <a class="botao pequeno" href="#instalar">Instalar grátis</a>
+      </header>
+
+      <main class="wrap palco">
+        <div class="fala">
+          <h1><span>Acertar mais</span> <span>nem sempre</span> <span>dá mais nota.</span></h1>
+          <p class="sub">Treine com questões reais do Enem e 24 provas completas. O zete estima sua nota pela TRI e traz seus erros de volta.</p>
+          <a class="botao" href="#instalar">Instalar grátis</a>
+          <p class="miudo">Para iPhone (iOS 15+), sem criar conta.</p>
+        </div>
+
+        <div class="cena">
+          <form class="celular" aria-labelledby="enunciado-titulo">
+            <div class="tela">
+              <p class="q-data">Enem 2024, questão 137 · Média</p>
+              <h2 class="q-titulo" id="enunciado-titulo">Estatística</h2>
+              <p>
+                Ao calcular a média de suas notas em 4 provas, um estudante dividiu, por engano, a soma das notas por 5.
+                Com isso, a média obtida foi 1 unidade menor do que deveria ser, caso fosse calculada corretamente.
+              </p>
+              <fieldset>
+                <legend>O valor correto da média das notas desse estudante é</legend>
+                <label><input type="radio" name="q" value="A" /><b>A</b>4</label>
+                <label><input type="radio" name="q" value="B" /><b>B</b>5</label>
+                <label><input type="radio" name="q" value="C" /><b>C</b>6</label>
+                <label><input type="radio" name="q" value="D" /><b>D</b>19</label>
+                <label><input type="radio" name="q" value="E" /><b>E</b>21</label>
+              </fieldset>
+              <button class="conferir" type="submit" disabled>Conferir</button>
+              <div class="resultado" role="status" hidden>
+                <strong></strong>
+                <p></p>
+                <a href="#instalar">Fazer o resto no app</a>
+              </div>
             </div>
+          </form>
+          <p class="convite">Resolva uma antes de instalar</p>
+          <div class="onca" data-pose="sentada" aria-hidden="true">
+            <img class="sentada" src="sentada.svg" width="560" height="560" alt="" />
+            <img class="espreita" src="espreita.svg" width="560" height="560" alt="" />
+            <img class="curiosa" src="curiosa.svg" width="560" height="560" alt="" />
+            <div class="salto"></div>
           </div>
         </div>
-      </section>
+      </main>
+    </div>
 
-      <section class="inside">
-        <div class="wrap">
-          <h2>O que tem no app</h2>
-          <ul class="screens">
-            <li>
-              <div class="phone">
-                <img src="questao.webp" width="487" height="1055" loading="lazy" alt="Questão de Matemática do Enem 2023 com figura e alternativas" />
-              </div>
-              <h3>247 questões</h3>
-              <p>Matemática, Física, Química e Biologia, de 2022 a 2025. As que você errar voltam dias depois.</p>
-            </li>
-            <li>
-              <div class="phone">
-                <img src="prova.webp" width="487" height="1055" loading="lazy" alt="Cartão-resposta do segundo dia do Enem 2025 com cronômetro" />
-              </div>
-              <h3>24 provas completas</h3>
-              <p>Os cadernos azuis de 2009 e de 2015 a 2025, com cronômetro e cartão-resposta.</p>
-            </li>
-            <li>
-              <div class="phone">
-                <img src="progresso.webp" width="487" height="1055" loading="lazy" alt="Nota estimada em cada área, com margem de erro" />
-              </div>
-              <h3>Nota estimada pela TRI</h3>
-              <p>Sua nota em cada área, comparada com o corte de Medicina e Engenharia da Computação na UFPE.</p>
-            </li>
+    <section class="tri" id="nota">
+      <div class="wrap">
+        <div class="tri-topo">
+          <h2>20 acertos podem dar 693 ou 343</h2>
+          <p>No Enem, quantas você acerta é só parte da nota. A TRI premia coerência, então acertar as fáceis vale bem mais do que acertar só as difíceis.</p>
+        </div>
+        <div class="grafico">
+          <div class="placar">
+            <p class="placar-rotulo">
+              Nota estimada na TRI
+              <span class="placar-acertos"><svg aria-hidden="true"><use href="#flor" /></svg>20 acertos</span>
+            </p>
+            <output class="placar-nota" for="janela">693</output>
+          </div>
+          <div class="morro" aria-hidden="true">
+            <img class="alpinista" src="adesivo-proud.webp" width="211" height="240" alt="" />
+          </div>
+        </div>
+        <div class="controle">
+          <label for="janela">Arraste para trocar quais 20 você acertou</label>
+          <input type="range" id="janela" min="0" max="23" value="0" />
+          <div class="pontas" aria-hidden="true">
+            <span>As 20 mais fáceis</span>
+            <span>As 20 mais difíceis</span>
+          </div>
+        </div>
+        <div class="desfecho">
+          <p class="conclusao"></p>
+          <p class="nota-pe">Parâmetros reais de Matemática do Enem 2025, da mais fácil à mais difícil. Nota estimada, só para referência.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="plano" id="app">
+      <div class="wrap duas">
+        <div class="texto">
+          <h2>Sua semana montada em uma conversa</h2>
+          <p>Diga sua meta, matérias, dias e minutos por sessão em um papo curto. O app monta a semana e inclui redação ou prova se você quiser.</p>
+        </div>
+        <div class="conversa">
+          <p class="bolha">Em quais matérias você quer focar?</p>
+          <p class="bolha minha">Matemática e física</p>
+          <p class="bolha">Em quais dias você consegue estudar?</p>
+          <p class="bolha minha">Segunda, quarta e sexta</p>
+          <p class="bolha">Quanto tempo cabe em cada um desses dias?</p>
+          <p class="bolha minha">Meia hora</p>
+          <ol class="semana" aria-label="Semana montada">
+            <li class="m" aria-label="Seg: Matemática, 6 questões"><span>Seg</span><b>6</b></li>
+            <li><span>Ter</span></li>
+            <li class="f" aria-label="Qua: Física, 6 questões"><span>Qua</span><b>6</b></li>
+            <li><span>Qui</span></li>
+            <li class="m" aria-label="Sex: Matemática, 6 questões"><span>Sex</span><b>6</b></li>
+            <li><span>Sáb</span></li>
+            <li><span>Dom</span></li>
+          </ol>
+          <p class="legenda" aria-hidden="true">
+            <span><svg class="m"><use href="#flor" /></svg>Matemática</span>
+            <span><svg class="f"><use href="#flor" /></svg>Física</span>
+            <span>6 questões por dia</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="wrap volta">
+        <div class="texto">
+          <h2>Errou hoje, revisa em 3 dias</h2>
+          <p>Cada questão errada volta em 3 dias, ou no prazo que você ajustar. Anote o motivo e acompanhe a lista dos assuntos em que mais tropeça.</p>
+        </div>
+        <div class="pulos">
+          <div class="ficha errou"><span>Segunda</span><strong>Você marcou D</strong><small>A correta é B</small></div>
+          <svg class="arco" viewBox="0 0 560 200" aria-hidden="true">
+            <path d="M12 184C40 60 150 60 188 184 216 40 334 40 372 184 404 60 512 60 548 184" />
+          </svg>
+          <img src="adesivo-focus.webp" width="280" height="281" loading="lazy" alt="" />
+          <span class="dias">3 dias</span>
+          <div class="ficha acertou"><span>Quinta</span><strong>Você acertou</strong><small>Na revisão</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="provas">
+      <div class="cartao" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="texto">
+          <h2>24 provas completas do Inep</h2>
+          <p>Cadernos azuis de 2009 e de 2015 a 2025, nas quatro áreas. São 90 questões por dia, cartão-resposta com cronômetro e correção automática.</p>
+          <ul class="anos" aria-label="Anos disponíveis">
+            <li>2009</li><li>2015</li><li>2016</li><li>2017</li><li>2018</li><li>2019</li>
+            <li>2020</li><li>2021</li><li>2022</li><li>2023</li><li>2024</li><li>2025</li>
           </ul>
         </div>
-      </section>
-
-      <section class="install" id="instalar">
-        <div class="wrap">
-          <h2>Como instalar</h2>
-          <p class="lead">
-            O zete está em teste e ainda não chegou à App Store. Por enquanto ele abre dentro do Lynx Go, um aplicativo
-            gratuito de outra equipe. Funciona no iPhone com iOS 15 ou mais recente, sem criar conta.
-          </p>
-          <ol class="steps">
-            <li>
-              <h3>1. Baixe o Lynx Go</h3>
-              <p>É grátis e está na App Store.</p>
-              <a class="button" href="https://apps.apple.com/br/app/lynx-go-dev-explorer/id6743227790">Abrir na App Store</a>
-            </li>
-            <li>
-              <h3>2. Abra o zete nele</h3>
-              <div class="scan">
-                <p>Leia este código com o leitor do próprio Lynx Go. A câmera do iPhone não abre o app.</p>
-                <img class="qr" src="qr.png" width="200" height="200" loading="lazy" alt="Código QR do zete para o Lynx Go" />
-                <p>Ou cole este link no Lynx Go:</p>
-              </div>
-              <p class="paste">Copie este link e cole no Lynx Go. No navegador ele não abre.</p>
-              <code class="address" id="link">https://araujodgdev.github.io/zete/main.lynx.bundle?fullscreen=true</code>
-              <div class="copy">
-                <button class="button" type="button" command="--copy" commandfor="link">Copiar link</button>
-                <span role="status"></span>
-              </div>
-            </li>
-          </ol>
+        <div class="aparelho">
+          <img src="prova.webp" width="487" height="1055" loading="lazy" alt="Cartão-resposta do Enem 2025 no app, com cronômetro e questões em branco" />
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
+
+    <section class="alvo">
+      <div class="wrap">
+        <div class="aparelho">
+          <img src="progresso.webp" width="487" height="1055" loading="lazy" alt="Tela Progresso com a nota estimada de cada área e a margem de erro" />
+        </div>
+        <div class="texto">
+          <h2>Quanto falta para o corte da UFPE</h2>
+          <p>Compare sua média com dois cortes do Sisu 2026 na UFPE, em Recife, na ampla concorrência.</p>
+          <dl>
+            <div><dt>Medicina</dt><dd>809,13</dd></div>
+            <div><dt>Engenharia da Computação</dt><dd>814,11</dd></div>
+          </dl>
+          <p class="nota-pe">As notas na tela são de exemplo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="instalar" id="instalar">
+      <div class="wrap">
+        <div class="abre">
+          <h2>Instale de graça no iPhone</h2>
+          <p>O zete está em teste e ainda não entrou na App Store com nome próprio. Já dá para usar de graça no iPhone (iOS 15+) pelo Lynx Go, um app gratuito de outra equipe.</p>
+        </div>
+        <ol class="passos">
+          <li>
+            <span class="numero">1</span>
+            <h3>Baixe o Lynx Go</h3>
+            <p>Grátis na App Store. É por dentro dele que o zete abre no seu iPhone.</p>
+            <a class="botao" href="https://apps.apple.com/br/app/lynx-go-dev-explorer/id6743227790">Abrir na App Store</a>
+          </li>
+          <li>
+            <span class="numero">2</span>
+            <h3>Abra o zete no Lynx Go</h3>
+            <div class="computador">
+              <p>Use o leitor de QR code dentro do próprio Lynx Go para abrir o app. Se preferir, cole o link abaixo nele.</p>
+              <img class="qr" src="qr.png" width="200" height="200" loading="lazy" alt="Código QR do zete para o leitor do Lynx Go" />
+            </div>
+            <p class="telefone">Copie o link abaixo, abra o Lynx Go e cole lá dentro para iniciar o zete no iPhone.</p>
+            <code id="link">https://araujodgdev.github.io/zete/main.lynx.bundle?fullscreen=true</code>
+            <div class="copiar">
+              <button class="botao" type="button">Copiar link</button>
+              <span role="status"></span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="perguntas" id="perguntas" aria-labelledby="perguntas-titulo">
+      <div class="wrap">
+        <h2 id="perguntas-titulo">Dúvidas</h2>
+        <div><details>
+            <summary><svg aria-hidden="true"><use href="#flor" /></svg>O zete é grátis mesmo?</summary>
+            <p>Sim. O zete é gratuito e o Lynx Go também não custa nada na App Store. Você acessa as 247 questões e as 24 provas completas sem pagar.</p>
+          </details>
+          <details>
+            <summary><svg aria-hidden="true"><use href="#flor" /></svg>Preciso criar conta para usar?</summary>
+            <p>Não. Não tem cadastro nem login, e suas respostas ficam salvas só no seu aparelho. As questões já vêm no app; só as figuras e os cadernos em PDF precisam de internet.</p>
+          </details>
+          <details>
+            <summary><svg aria-hidden="true"><use href="#flor" /></svg>A nota do app é igual à do Inep?</summary>
+            <p>É uma estimativa com margem de erro, pela mesma família de modelo TRI do Enem. Aparece após 10 questões em uma área ou uma prova completa, só como referência e sem valor oficial.</p>
+          </details>
+          <details>
+            <summary><svg aria-hidden="true"><use href="#flor" /></svg>Funciona no Android ou no computador?</summary>
+            <p>No momento, o zete funciona só no iPhone com iOS 15 ou mais recente. Ele não tem versão para Android nem para navegador.</p>
+          </details>
+          <details>
+            <summary><svg aria-hidden="true"><use href="#flor" /></svg>Quais matérias estão no app?</summary>
+            <p>No treino, Matemática (129 questões), Biologia (54), Química (35) e Física (29). Nas provas completas, as quatro áreas. Na redação, você escreve e dá a própria nota em cada competência: o app não corrige o texto.</p>
+          </details></div>
+      </div>
+    </section>
+
+    <section class="fim">
+      <div class="wrap">
+        <h2>Sua primeira nota está a 10 questões</h2>
+        <p>Abra de graça no iPhone sem criar conta e descubra onde sua nota estimada começa.</p>
+        <a class="botao" href="#instalar">Instalar o zete</a>
+      </div>
+      <img src="onca.svg" width="1182" height="1197" loading="lazy" alt="" />
+    </section>
 
     <footer>
       <div class="wrap">
-        <img src="dormindo.webp" width="256" height="256" loading="lazy" alt="" />
+        <p>Questões e provas são do Inep; notas de corte vêm do Sisu 2026. Estimativas pela TRI, sem vínculo com o Inep nem com a UFPE.</p>
         <p>
-          A versão web do zete foi encerrada. As questões e provas são do Inep, e as notas são estimativas, sem vínculo com
-          o Inep nem com a UFPE. Veja as
-          <a href="https://github.com/araujodgdev/zete/blob/main/licenses/README.md">fontes e licenças</a> e o
-          <a href="https://github.com/araujodgdev/zete">código do app</a>.
+          <a href="https://github.com/araujodgdev/zete/blob/main/licenses/README.md">Fontes e licenças</a>
+          <a href="https://github.com/araujodgdev/zete">Código no GitHub</a>
         </p>
       </div>
     </footer>
-
-    <script>
-      let timer;
-      async function copy(button, target) {
-        const status = button.nextElementSibling;
-        clearTimeout(timer);
-        status.textContent = '';
-        let message = 'Link copiado';
-        try {
-          await navigator.clipboard.writeText(target.innerText.trim());
-        } catch {
-          message = 'Não deu para copiar. Selecione o link acima.';
-        }
-        requestAnimationFrame(() => (status.textContent = message));
-        timer = setTimeout(() => (status.textContent = ''), 4000);
-      }
-      if ('CommandEvent' in window) {
-        document.addEventListener('command', (e) => e.command === '--copy' && copy(e.source, e.target), true);
-      } else {
-        document.addEventListener('click', (e) => {
-          const button = e.target.closest('button[command="--copy"]');
-          if (button) copy(button, document.getElementById(button.getAttribute('commandfor')));
-        });
-      }
-    </script>
+    <script src="pagina.js" type="module"></script>
   </body>
 </html>

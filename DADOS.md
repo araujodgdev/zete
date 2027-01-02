@@ -18,4 +18,4 @@ Cada célula traz peso e mínimo. A indicação de ausência de mínimos em Enge
 
 ## Créditos
 
-Inep, UFPE, [LLMEnem](https://github.com/guihenri04/LLMEnem) (MIT, Copyright © 2026 Guilherme Evangelista, Artur Xavier e Victoria Flores), [enem-api](https://github.com/yunger7/enem-api) (GPL-2.0) e [analise-enem](https://github.com/HenriqueLindemann/analise-enem) (AGPL-3.0). Ver [material original](data/LEIA-ME.md). A fonte da página de apresentação é a Schibsted Grotesk, sob a [OFL](licenses/SchibstedGrotesk-OFL.txt).
+Inep, UFPE, [LLMEnem](https://github.com/guihenri04/LLMEnem) (MIT, Copyright © 2026 Guilherme Evangelista, Artur Xavier e Victoria Flores), [enem-api](https://github.com/yunger7/enem-api) (GPL-2.0) e [analise-enem](https://github.com/HenriqueLindemann/analise-enem) (AGPL-3.0). Ver [material original](data/LEIA-ME.md). A fonte da página de apresentação é a Gabarito, sob a [OFL](licenses/Gabarito-OFL.txt).

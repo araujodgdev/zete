@@ -7,6 +7,8 @@ git fetch -q origin gh-pages
 pages=$(mktemp -d)
 git worktree add -q --detach "$pages" origin/gh-pages
 trap 'git worktree remove --force "$pages"' EXIT
+# Drops what the page no longer uses. The figures stay: the app downloads them from there.
+find "$pages" -maxdepth 1 -type f ! -name .git ! -name .nojekyll -delete
 cp mobile/dist/main.lynx.bundle "$pages/"
 mkdir -p "$pages/figuras"
 cp data/figuras/* "$pages/figuras/"
