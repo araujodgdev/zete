@@ -1,38 +1,11 @@
 import { useState } from 'react';
 import { colorOf } from './Brand';
-import { book, cards, essays, result } from './records';
+import { estimates, keys, mistakes, type Estimate } from './estimate';
+import { book, cards, result } from './records';
 import { Axis, Scale } from './Scale';
-import { score } from './score';
-import { areas, count, courses, fmt, questions, shortDate, topics, type Q, type Store } from './study';
-
-const keys = Object.keys(areas);
-type Estimate = { value: number; error: number; source: string };
+import { areas, count, courses, fmt, questions, shortDate, type Q, type Store } from './study';
 
 const points = (v: Estimate) => (v.error ? fmt(v.value) : String(v.value));
-
-function estimates(data: Store): (Estimate | null)[] {
-    return keys.map((area) => {
-        if (area === 'RE') {
-            const last = essays(data)[0];
-            return last ? { value: last.total, error: 0, source: 'Última redação' } : null;
-        }
-        const exam = cards(data)
-            .filter((c) => c.end && book(c).some((e) => e.area === area))
-            .sort((a, b) => b.end! - a.end!)[0];
-        if (exam) return { ...result(exam, area), source: 'Prova de ' + exam.year };
-        const pool = questions.filter((q) => data[q.id] && q.area === area && q.item.a != null);
-        if (pool.length < 10) return null;
-        const first = new Map(pool.map((q) => [q.item, data[q.id].first]));
-        return {
-            ...score(
-                area,
-                pool.map((q) => q.item),
-                (i) => first.get(i),
-            ),
-            source: count(pool.length, 'questão', 'questões') + ' do treino',
-        };
-    });
-}
 
 export default function Dashboard({ data, start }: { data: Store; start: (q: Q) => void }) {
     const [course, setCourse] = useState(0);
@@ -44,18 +17,7 @@ export default function Dashboard({ data, start }: { data: Store; start: (q: Q) 
     const c = courses[course];
     const average = values.reduce((sum, v, i) => sum + (v?.value || 0) * c.weights[i], 0) / 10;
     const below = keys.filter((_, i) => values[i] && values[i]!.value < c.min[i]);
-    const ranking = topics
-        .map((t) => {
-            const list = done.filter((q) => q.topic === t.id);
-            return {
-                ...t,
-                done: list.length,
-                right: list.filter((q) => data[q.id].first === q.answer).length,
-                missed: list.filter((q) => data[q.id].wrong),
-            };
-        })
-        .filter((t) => t.missed.length)
-        .sort((a, b) => b.missed.length - a.missed.length || a.right / a.done - b.right / b.done);
+    const ranking = mistakes(data);
 
     function missing(area: string, i: number) {
         if (area === 'RE') return <a href="#redacao">Registrar uma redação</a>;
